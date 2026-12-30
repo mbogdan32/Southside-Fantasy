@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="logo.jpg"><link rel="apple-touch-icon" href="logo.jpg">
+<title>Southside Fantasy League</title>
+<meta name="claude:search" content="League home page for the Southside Fantasy League fantasy football season. Shows division standings with head-to-head and median-game records, a six-team playoff bracket, a total points race, week-by-week scores, bonus weeks and payouts. Styled like a night stadium scoreboard in black, white and chrome silver.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#EDEEF0,#0B0B0C);--surface:light-dark(#FFFFFF,#161719);--ink:light-dark(#121315,#EEEFF1);--muted:light-dark(#5E6168,#A2A5AC);--line:light-dark(#D5D7DB,#2A2B2F);
+ --gold:#C8CCD3;--gold-ink:light-dark(#2B2D32,#E8EAEE);--gold-soft:light-dark(#E9EAED,#222327);--bar:light-dark(#2B2D32,#C8CCD3);
+ --d1:light-dark(#141517,#3B3E44);--d1s:light-dark(#E4E5E8,#1D1F22);--d2:light-dark(#6A6F78,#5C616A);--d2s:light-dark(#F2F3F5,#232529);
+ --win:light-dark(#1B6B44,#57C892);--win-soft:light-dark(#DFF0E6,#11301F);--loss:light-dark(#B3261E,#E86A5F);
+ --band:#050506;--band-fg:#FFFFFF;--band-muted:#B7BAC0;
+ --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--f-label:"Barlow Condensed","Arial Narrow",sans-serif;--f-body:"Barlow",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);overflow-x:clip}
+h1,h2,h3{margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:16px}
+.label{font-family:var(--f-label);font-weight:600;font-size:.85rem;letter-spacing:.04em;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<style>
+.band{background:var(--band);color:var(--band-fg);position:relative;overflow:hidden}
+.band::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.05) calc(10% - 2px) 10%),radial-gradient(70% 120% at 18% 10%,rgba(255,255,255,.16),transparent 60%),linear-gradient(180deg,transparent 60%,rgba(255,255,255,.06));pointer-events:none}
+.band .wrap{position:relative;padding-block:30px 28px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.crest{width:132px;height:132px;flex:none;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 0 3px var(--band-fg),0 12px 30px rgba(0,0,0,.4);font-family:var(--f-display);font-weight:900;line-height:.85;text-align:center}
+.crest img{width:100%;height:100%;object-fit:cover;display:block}
+.brand{flex:1}
+.brand h1{font-family:var(--f-display);font-weight:900;font-size:clamp(2.6rem,9vw,5rem);line-height:.86;text-transform:uppercase}
+.brand h1 span{display:block;color:var(--gold);text-shadow:0 1px 0 #fff3;font-size:.52em;letter-spacing:.05em;margin-top:.14em}
+.status{border-left:3px solid var(--gold);padding-left:14px;display:flex;flex-direction:column;gap:2px}
+.status b{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1}
+.status span{font-family:var(--f-label);color:var(--band-muted);font-size:1rem}
+.status .cw{font-weight:700;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+nav.jump{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.jump .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px;scrollbar-width:none}
+nav.jump a{flex:none;font-family:var(--f-label);font-weight:600;font-size:1rem;color:var(--muted);text-decoration:none;padding:9px 12px;border-radius:6px}
+nav.jump a:hover,nav.jump a:focus-visible{color:var(--ink);background:var(--bg);outline:none}
+nav.jump a.cta{background:#D93025;color:#fff;display:inline-flex;align-items:center;gap:8px;font-weight:700;box-shadow:0 0 0 0 rgba(217,48,37,.7);animation:ctaPulse 1.6s ease-out infinite}
+nav.jump a.cta .bang{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#D93025;font:900 1rem/1 var(--f-display);animation:bang 1s ease-in-out infinite}
+@keyframes ctaPulse{0%{box-shadow:0 0 0 0 rgba(217,48,37,.7)}70%{box-shadow:0 0 0 10px rgba(217,48,37,0)}100%{box-shadow:0 0 0 0 rgba(217,48,37,0)}}
+@keyframes bang{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+nav.jump .wrap{padding-inline:16px 16px;padding-block:10px}
+nav.jump a.cta:hover,nav.jump a.cta:focus-visible{background:#B3261E;color:#fff;outline:2px solid var(--ink);outline-offset:2px}
+main .wrap{display:flex;flex-direction:column;gap:48px;padding-block:32px 56px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{font-family:var(--f-display);font-weight:800;font-size:2.2rem;line-height:1;text-transform:uppercase}
+details.fold>summary{list-style:none;cursor:pointer}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+.chev{display:inline-block;width:11px;height:11px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg) translateY(-4px);margin-left:10px;flex:none}
+details[open]>summary .chev{transform:rotate(-135deg) translate(-3px,-1px)}
+details.sec{border-top:2px solid var(--ink);padding-top:14px}
+details.sec>summary.sec-head{margin-bottom:0;align-items:center}
+details.sec[open]>summary.sec-head{margin-bottom:14px}
+details.sub{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+details.sub>summary{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;min-height:44px;font:700 1.05rem var(--f-label)}
+details.sub .in{padding:0 14px 12px}
+details.sub .in .note{margin:0 0 10px}
+details.sub .flag{margin-top:4px}
+.note{color:var(--muted);font-size:.93rem;margin:10px 2px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.band .wrap{flex-wrap:nowrap}
+.status{flex:none}
+@media (max-width:620px){
+ .band .wrap{gap:12px;padding-block:18px}
+ .crest{width:64px;height:64px;border-radius:10px}
+ .brand h1{font-size:clamp(1.2rem,6.2vw,2.6rem)!important}
+ .brand{min-width:0}
+ .status{padding-left:10px;border-left-width:2px}
+ .status b{font-size:1.45rem}
+ .status span{font-size:.8rem}
+ .status .cw{font-size:.68rem}
+}
+</style>
+<header class="band"><div class="wrap">
+  <div class="crest"><img src="logo.jpg" alt="Southside Playas Fantasy Football League logo"></div>
+  <div class="brand"><h1>Southside<span>Fantasy League</span></h1></div>
+  <div class="status"><span class="cw">Current week</span><b id="stBig"></b><span id="stSmall"></span></div>
+</div></header>
+<nav class="jump" aria-label="Sections"><div class="wrap">
+  <a href="lineup.html" class="cta"><span class="bang" aria-hidden="true">!</span>Set Week 17 lineup</a><a href="#bracket">Playoffs</a><a href="#points">Total Points</a><a href="#standings">Standings</a><a href="#schedule">Weekly Scores</a><a href="#payouts">Payouts</a><a href="#rules">Rules</a>
+</div></nav>
+
+<main><div class="wrap">
+
+<style>
+.bwrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+.bx{display:flex;min-width:760px}
+.bc{flex:1;display:flex;flex-direction:column;min-width:0}
+.bn{flex:0 0 28px;display:flex;flex-direction:column}
+.bh{height:58px;font:900 1.5rem/1 var(--f-display);text-transform:uppercase;padding-bottom:8px;margin-bottom:6px;border-bottom:2px solid var(--ink)}
+.bn .bh{border-color:transparent}
+.bh small{display:block;font:600 .85rem var(--f-label);text-transform:none;color:var(--muted);margin-top:4px}
+.bb{flex:1;display:flex;flex-direction:column}
+.gp{flex:1;display:flex;flex-direction:column;position:relative}
+.sl{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:8px}
+.bn .brk{position:absolute;top:25%;bottom:25%;left:0;width:14px;border:2px solid var(--ink);border-left:0;border-radius:0 6px 6px 0;opacity:.55}
+.bn .brk::after{content:"";position:absolute;top:calc(50% - 1px);left:12px;width:16px;border-top:2px solid var(--ink)}
+@media (max-width:700px){
+ .bwrap{padding:10px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+ .bx{min-width:600px}
+ .bc{scroll-snap-align:start;flex:0 0 172px}
+ .bc.fn{flex-basis:180px}
+ .bn{flex-basis:20px}
+ .bn .brk{width:10px}.bn .brk::after{left:8px;width:12px}
+ .bh{height:50px;font-size:1.15rem}
+ .bh small{font-size:.75rem}
+ .tm{padding:7px 8px;gap:5px;font-size:.82rem}
+ .tm .sd{font-size:.78rem}
+ .tm .sc{font-size:.72rem}
+ .tm .nm{overflow-wrap:normal!important;word-break:normal}
+ .live{font-size:.68rem;padding:3px 8px}
+ .byetag{padding:0 8px 6px 24px;font-size:.7rem}
+ .mb.now{transform:none;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+ .swipe{display:block!important}
+}
+.swipe{display:none;margin:8px 2px 0;color:var(--muted);font:600 .85rem var(--f-label)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.pcol{display:flex;flex-direction:column;gap:12px}
+.ph-h{font:900 1.6rem/1 var(--f-display);text-transform:uppercase;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.ph-h small{display:block;font:600 .9rem var(--f-label);text-transform:none;color:var(--muted);margin-top:4px}
+.mb.byes .byetag{padding:8px 10px 2px}
+.mb.now{transform:none!important}
+@media (max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr);gap:24px}}
+.mm-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 14px 18px}
+.mm{display:flex;align-items:stretch}
+.mm .half{display:flex;flex:2;min-width:0}
+.mm .half.rt{flex-direction:row-reverse}
+.mm .half.rt .cn{transform:scaleX(-1)}
+.mm .mc{display:flex;flex-direction:column;flex:1;min-width:0}
+.mm .cn{flex:0 0 22px}
+.mm .fin{flex:1.1}
+.mm .ch{height:30px;font:700 .85rem var(--f-label);color:var(--muted);text-align:center;white-space:nowrap}
+.mm .cb{flex:1;display:flex;flex-direction:column;position:relative}
+.mm .slot{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:8px}
+.brk{position:absolute;top:25%;bottom:25%;left:0;width:11px;border:2px solid var(--muted);border-left:0;border-radius:0 6px 6px 0;opacity:.6}
+.brk::after{content:"";position:absolute;top:calc(50% - 1px);left:9px;width:13px;border-top:2px solid var(--muted)}
+.flat{position:absolute;top:calc(50% - 1px);left:0;right:0;border-top:2px solid var(--muted);opacity:.6}
+.mb{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mb.now{border:2px solid var(--ink);background:var(--gold-soft);box-shadow:0 8px 22px rgba(0,0,0,.22);transform:scale(1.03)}
+.mb.now .tm+.tm{border-top-color:var(--gold)}
+.live{display:flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);font:700 .8rem var(--f-label);letter-spacing:.06em;text-transform:uppercase;padding:4px 10px}
+.live i{width:8px;height:8px;border-radius:50%;background:#E5484D;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.bk.now{border:2px solid var(--ink);background:var(--gold-soft);box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.mb.final{border:2px solid var(--ink)}
+.tm{display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:.93rem;line-height:1.2}
+.tm+.tm{border-top:1px solid var(--line)}
+.tm .sd{font:700 .9rem var(--f-label);color:var(--muted);width:1em;flex:none;text-align:center}
+.tm .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:break-word}
+.tm .sc{flex:none;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tm.w .sc{color:var(--ink);font-weight:700}
+.tm.l .nm{color:var(--muted);font-weight:500;text-decoration:line-through;text-decoration-thickness:1px}
+.tm.ph .nm{color:var(--muted);font-weight:500;font-style:italic}
+.byetag{font:600 .78rem var(--f-label);color:var(--muted);padding:0 10px 8px 28px}
+.nowpill{font:700 .72rem var(--f-label);color:var(--bg);background:var(--ink);border-radius:99px;padding:1px 7px;margin-left:4px}
+.mm .wk{text-align:center;font:900 1.6rem/1 var(--f-display);text-transform:uppercase;margin-bottom:8px}
+.mm .champ2{padding:8px 10px;border-top:2px solid var(--ink);font:800 1.05rem var(--f-display);text-transform:uppercase;text-align:center}
+@media (max-width:900px){
+ .mm{flex-direction:column;gap:12px}
+ .mm .half.rt{flex-direction:row}.mm .half.rt .cn{transform:none}
+ .mm .tofin{display:none}
+ .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.pcol{display:flex;flex-direction:column;gap:12px}
+.ph-h{font:900 1.6rem/1 var(--f-display);text-transform:uppercase;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.ph-h small{display:block;font:600 .9rem var(--f-label);text-transform:none;color:var(--muted);margin-top:4px}
+.mb.byes .byetag{padding:8px 10px 2px}
+.mb.now{transform:none!important}
+@media (max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr);gap:24px}}
+.mm-wrap{padding:12px 8px 14px}
+ .mm .cn{flex-basis:16px}.brk{width:8px}.brk::after{left:6px;width:10px}
+ .tm{padding:8px 7px;gap:6px;font-size:.88rem}.tm .rec{display:none}
+ .byetag{padding-left:20px}
+ .mm .ch{font-size:.78rem}
+ .mm .fin .slot{max-width:340px;width:100%;margin-inline:auto}
+}
+.bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;align-items:center}
+.br-h{font-family:var(--f-label);font-weight:700;font-size:1rem;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.br-h small{font-weight:600;margin-left:6px;opacity:.8}
+.col{display:flex;flex-direction:column;gap:10px}
+.bk{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 0 6px}
+.bk.final{border:2px solid var(--gold)}
+
+.bk .tag{font-family:var(--f-label);font-weight:700;font-size:.85rem;color:var(--muted);padding:6px 14px 2px}
+.bk .tag .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#E5484D;margin-right:5px;vertical-align:1px;animation:pulse 1.4s ease-in-out infinite}
+.bk .tag b{color:var(--bg);background:var(--ink)!important;background:var(--gold);border-radius:99px;padding:0 8px;margin-left:4px}
+.bk hr,.game hr{border:0;border-top:1px dashed var(--line);margin:0 14px}
+.side{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.side .sd{font-family:var(--f-label);font-weight:700;color:var(--gold-ink);width:1.7em;flex:none}
+.side .nm{flex:1;font-weight:600}
+.side .rc{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+.side .sc{font-family:var(--f-display);font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.side.lost .nm,.side.lost .sc{color:var(--muted);font-weight:500}
+.side.won .nm::after{content:"W";margin-left:8px;font-family:var(--f-label);font-weight:700;font-size:.78rem;color:var(--win);background:var(--win-soft);padding:1px 6px;border-radius:4px}
+.side.ph .nm{color:var(--muted);font-weight:500}
+.bye .nm::after{content:"Bye";margin-left:8px;font-family:var(--f-label);font-weight:700;font-size:.78rem;color:var(--gold-ink);border:1px solid var(--gold);padding:0 6px;border-radius:4px}
+.champ{margin:6px 14px 4px;padding-top:8px;border-top:1px solid var(--line);font-family:var(--f-display);font-weight:800;font-size:1.3rem;text-transform:uppercase}
+.flag{margin-top:14px;display:flex;gap:12px;background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:.95rem}
+.flag b{font-family:var(--f-label);font-weight:700}
+@media (max-width:760px){.bracket{grid-template-columns:minmax(0,1fr)}.br-h{display:none}}
+</style>
+<section id="bracket">
+  <div class="sec-head"><h2>Playoffs</h2><span class="label" id="brStatus"></span></div>
+  <div class="bwrap"><div class="bx" id="brGrid"></div></div>
+  <p class="swipe">Swipe sideways to see each round →</p>
+  <details class="sub fold"><summary>Playoff rules<span class="chev"></span></summary><div class="in">
+  <p class="note">Six teams. Division winners are the top two seeds and get a Week 15 bye. Playoff games are head-to-head only, with no median game. Teams are reseeded after Round 1, so #1 plays the lowest seed left. A tied game goes to the better regular-season head-to-head record between the two teams, then to more total season points.</p>
+  <div class="flag" id="tieFlag" hidden></div></div></details>
+</section>
+
+<style>
+.pts tr.paid td{background:var(--win-soft)}
+.pts td.tot{font-family:var(--f-display);font-weight:800;font-size:1.25rem}
+.prize{font-family:var(--f-label);font-weight:700;font-size:.8rem;color:var(--win);background:var(--surface);border:1px solid var(--win);border-radius:4px;padding:0 6px;margin-left:8px}
+.hot{color:var(--gold-ink);font-weight:700}
+.pts tr.rest td{padding-block:4px;font-size:13px;color:var(--muted);font-weight:400}
+.pts tr.rest td.team{font-weight:500}
+.pts tr.rest td.tot{font:600 13px var(--f-body)}
+.pts tr.rest .bar{display:none}
+.pts tr.rest td.team .seed{display:inline-block;margin:0;min-width:1.9em}
+.pts tr.rest:first-of-type td,.pts tr.rest.first td{border-top:2px solid var(--line)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bar)}
+</style>
+<section id="points">
+  <div class="sec-head"><h2>Total Points</h2><span class="label" id="ptsAsOf"></span></div>
+  <div class="card pts"><table><thead><tr><th>Team</th><th>Total</th><th>Last wk</th><th class="hide-sm">Back</th></tr></thead><tbody id="ptsRows"></tbody></table></div>
+  <details class="sub fold"><summary>Points race rules<span class="chev"></span></summary><div class="in"><p class="note">The points race runs through Week 17, and every team keeps scoring whether or not it made the playoffs. Top three get paid: $675, $300 and $150.</p></div></details>
+</section>
+
+<style>
+.divs{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+td.team{width:34%}
+.div{overflow:hidden;--dc:var(--d1);--ds:var(--d1s)}
+.div.d2{--dc:var(--d2);--ds:var(--d2s)}
+.div h3{font-family:var(--f-label);font-weight:700;font-size:1.1rem;padding:11px 16px;background:var(--dc);color:#fff;display:flex;justify-content:space-between}
+.div h3 small{font-weight:600;opacity:.85}
+table{width:100%;border-collapse:collapse}
+th{font-family:var(--f-label);font-weight:600;font-size:.85rem;color:var(--muted);text-align:right;padding:8px 10px 6px}
+td{padding:10px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:16px}
+td.team{white-space:normal;font-weight:600}
+td.team .seed{display:inline-block;min-width:1.9em;color:var(--muted);font-family:var(--f-label);font-weight:600}
+tr.po td{background:var(--win-soft)}
+tr.po td.team .seed{color:var(--win)!important}
+tr.po td.team .seed{color:var(--ink);font-weight:700}
+td.rec{font-family:var(--f-display);font-weight:800;font-size:1.3rem}
+td .sub{color:var(--muted);font-size:.9rem}
+.form{display:inline-flex;gap:3px;vertical-align:middle}
+.form i{width:7px;height:7px;border-radius:2px;background:var(--line)}
+.form i.w{background:var(--win)}.form i.l{background:var(--loss);opacity:.5}
+@media (max-width:600px){.hide-sm{display:none}
+ td,th{padding:9px 6px;font-size:14px}th{font-size:.78rem}
+ th:first-child,td:first-child{padding-left:12px}td:last-child,th:last-child{padding-right:12px}
+ td.team{width:auto;font-size:15px;line-height:1.25}
+ td.team .seed{display:block;font-size:.78rem;line-height:1.2;margin-bottom:1px}
+ td.rec{font-size:1.15rem}
+ .pts td.tot{font-size:1.15rem}
+ .prize{display:inline-block;margin:3px 0 0}
+ .div h3{font-size:1rem;padding:10px 12px}.div h3 small{font-size:.85rem}
+ .sec-head h2{font-size:1.9rem}
+ .side{padding:8px 12px}.side .sc{font-size:1.15rem}
+ .brand h1{font-size:2.5rem}
+ main .wrap{gap:40px;padding-block:24px 48px}}
+</style>
+<section id="standings"><details class="sec fold">
+  <summary class="sec-head"><h2>H2H Standings</h2><span class="label"><span id="stAsOf"></span><span class="chev"></span></span></summary>
+  <div class="divs" id="divs"></div>
+  <details class="sub fold"><summary>Standings rules<span class="chev"></span></summary><div class="in"><p class="note">Each regular-season week counts as two games: your head-to-head matchup, and a game against the league median score. Records here run through Week 14, with Week 14 played as a regular-season week. Shaded teams make the playoffs, and the number is their seed. Ties are broken by points scored.</p></div></details>
+</details></section>
+
+
+
+<style>
+.weeks{display:flex;gap:6px;flex-wrap:wrap}
+.weeks button{font:600 1rem var(--f-label);min-width:46px;height:44px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;padding:0 10px}
+.weeks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.weeks button.live:not([aria-pressed=true]){box-shadow:inset 0 -3px 0 var(--gold)}
+.weeks .po{border-color:var(--gold);color:var(--gold-ink)}
+.weeks .po[aria-pressed=true]{background:var(--gold);color:#15161A;border-color:var(--gold)}
+.weeks button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.weeks button:not(.po)+.po{margin-left:8px}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 12px}
+.pill{font:600 .85rem var(--f-label);padding:3px 10px;border-radius:99px;background:var(--line)}
+.pill.final{background:var(--win-soft);color:var(--win)}
+.pill.up{background:var(--gold-soft);color:var(--gold-ink)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:10px}
+.game{padding:6px 0}
+.mw{font:700 .72rem var(--f-label);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.mw.y{color:var(--win);border:1px solid var(--win)}.mw.n{color:var(--muted);border:1px solid var(--line)}
+.bonus{margin-top:12px;display:flex;gap:14px;align-items:center;background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:12px 14px}
+.bonus .amt{font:900 1.7rem/1 var(--f-display);color:var(--gold-ink)}
+.bonus p{margin:0}.bonus .who{color:var(--muted);font-size:.93rem}
+.allpts{margin-top:12px;padding:10px 14px}
+.allpts ol{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:2px 18px}
+.allpts li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}
+</style>
+<section id="schedule"><details class="sec fold">
+  <summary class="sec-head"><h2>Weekly Scores</h2><span class="label">Every week’s results<span class="chev"></span></span></summary>
+  <div class="weeks" id="weeks" role="group" aria-label="Week"></div>
+  <div class="meta" id="meta"></div>
+  <div class="games" id="games"></div>
+  <div id="extra"></div>
+</details></section>
+
+<style>
+.money{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.pot{padding:16px}
+.pot h3{font:700 1.05rem var(--f-label);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+details.pot:not([open]) h3{margin-bottom:0}
+.pot ol{list-style:none;margin:0;padding:0}
+.pot li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.pot li b{flex:none;font:800 1.45rem var(--f-display);font-variant-numeric:tabular-nums}
+.pot li small{display:block;color:var(--muted);font-size:.88rem}
+.pot li small b{font:600 .88rem var(--f-body);color:var(--ink)}
+.pot.entry{background:var(--band);color:var(--band-fg);border-color:transparent}
+.pot.entry .big{font:900 3.4rem/1 var(--f-display);color:var(--gold)}
+.pot.entry p{margin:6px 0 0;color:var(--band-muted)}
+.wide{grid-column:1/-1}
+</style>
+<section id="payouts"><details class="sec fold">
+  <summary class="sec-head"><h2>Payouts</h2><span class="label">$2,000 pot<span class="chev"></span></span></summary>
+  <div class="money" id="money"></div>
+</details></section>
+
+<style>
+.rgrid{columns:2 320px;column-gap:14px}
+.rgrid .rcard{break-inside:avoid;margin-bottom:14px;display:block}
+.rcard{padding:16px 18px}
+.rcard h3{font:800 1.35rem var(--f-display);text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.rcard h3 span{font:600 .9rem var(--f-label);text-transform:none;color:var(--muted)}
+.rcard ul{margin:0;padding:0;list-style:none}
+.rcard li{position:relative;padding:9px 0 9px 22px;border-top:1px solid var(--line)}
+.rcard li:first-child{border-top:0}
+.rcard li::before{content:"";position:absolute;left:4px;top:17px;width:8px;height:8px;border-radius:2px;background:var(--bar)}
+.rcard li b{font-weight:600}
+.rcard.alert{border:2px solid var(--ink)}
+.rcard table{margin-top:4px}
+.rcard td{padding:7px 0;font-size:15px}
+.rcard td:first-child{padding-left:0}
+</style>
+<section id="rules"><details class="sec fold">
+  <summary class="sec-head"><h2>League Rules</h2><span class="label">Where this site overrides Yahoo<span class="chev"></span></span></summary>
+  <div class="rgrid">
+    <div class="card rcard alert"><h3>Yahoo vs. this site</h3><ul>
+      <li>Yahoo was set up wrong. It treated <b>Week 14 as a playoff week</b>.</li>
+      <li>This site is the official record for <b>standings, seeds, matchups and money</b>.</li>
+      <li>Ignore Yahoo’s bracket and standings from Week 14 on.</li>
+    </ul></div>
+    <div class="card rcard"><h3>Season<span>Weeks 1–17</span></h3><ul>
+      <li><b>Regular season:</b> Weeks 1–14</li>
+      <li><b>Playoffs:</b> Weeks 15–17</li>
+      <li><b>Points race:</b> every week, 1–17</li>
+    </ul></div>
+    <div class="card rcard"><h3>Regular season<span>Weeks 1–14</span></h3><ul>
+      <li>Every week counts as <b>two games</b>.</li>
+      <li><b>Game 1, head-to-head:</b> beat your scheduled opponent.</li>
+      <li><b>Game 2, median:</b> score above the league median that week (the middle of all 10 scores).</li>
+      <li>Records shown as Overall = H2H + Median.</li>
+    </ul></div>
+    <div class="card rcard"><h3>Week 14 matchups<span>Regular season</span></h3><ul>
+      <li>Crew 2 vs Minissale</li>
+      <li>Pass Rush Keith vs No-Huddle Tommy</li>
+      <li>Caucasian Rush Hour vs Primetime Tim</li>
+      <li>Da Booshi Boyz vs ChatGPTD</li>
+      <li>GOATness vs Joey Doesn’t know Ditka</li>
+    </ul></div>
+    <div class="card rcard"><h3>Standings &amp; tiebreakers</h3><ul>
+      <li>Ranked by <b>overall wins</b> (H2H + Median).</li>
+      <li>Ties are broken by <b>total points scored</b> in the regular season.</li>
+      <li>Two divisions of five teams.</li>
+    </ul></div>
+    <div class="card rcard"><h3>Playoffs<span>Weeks 15–17</span></h3><ul>
+      <li><b>6 teams</b> make it.</li>
+      <li><b>Division winners</b> are seeds #1 and #2 and get a Week 15 bye.</li>
+      <li>Seeds #3–#6 are the next best records, either division.</li>
+      <li><b>Week 15:</b> #3 vs #6, #4 vs #5.</li>
+      <li><b>Week 16:</b> reseeded, so #1 plays the lowest seed left and #2 plays the other.</li>
+      <li><b>Week 17:</b> Championship.</li>
+      <li><b>Head-to-head only.</b> No median game in the playoffs.</li>
+      <li><b>Tied score:</b> the team with the better regular-season head-to-head record against the other team wins. If that’s even (1-1, or they never played), the team with <b>more total season points</b> wins.</li>
+    </ul></div>
+    <div class="card rcard"><h3>Total points<span>Weeks 1–17</span></h3><ul>
+      <li>Every point your starters score from Week 1 through Week 17 counts.</li>
+      <li>All 10 teams keep scoring in Weeks 15–17, in the playoffs or not.</li>
+      <li>Top three are paid: <b>$675 / $300 / $150</b>.</li>
+    </ul></div>
+    <div class="card rcard"><h3>Bonus weeks<span>$50 each</span></h3><ul>
+      <li><b>Week 2:</b> most superflex (Q/W/R/T) points</li>
+      <li><b>Week 7:</b> most points scored</li>
+      <li><b>Week 11:</b> most kicker points</li>
+      <li><b>Week 15:</b> most touchdowns, starters only</li>
+    </ul></div>
+    <div class="card rcard"><h3>Money<span>$2,000 pot</span></h3><ul>
+      <li><b>Buy-in:</b> $200 per team, 10 teams</li>
+      <li><b>Total points:</b> $675 / $300 / $150 = $1,125</li>
+      <li><b>Playoffs:</b> 1st $475 / 2nd $200 = $675</li>
+      <li><b>Bonus weeks:</b> 4 × $50 = $200</li>
+    </ul></div>
+  </div>
+</details></section>
+
+</div></main>
+
+<style>
+footer{background:var(--band);color:var(--band-muted)}
+footer .wrap{padding-block:24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--f-label);font-size:1rem}
+footer b{color:var(--gold);font:800 1.35rem var(--f-display)}
+</style>
+<footer><div class="wrap"><b>Southside Fantasy League</b><span id="foot"></span></div></footer>
+
+<script>
+{
+/* =====================================================================
+   WEEKLY UPDATES: everything on the page is built from LEAGUE.
+   - Add each week's points for all 10 teams to `scores` (weeks 15–17 too;
+     every team's score counts toward Total Points).
+   - Records, median games, seeds, the bracket and the points race all
+     calculate themselves.
+   - Fill in a bonus winner when it's decided.
+   ===================================================================== */
+const LEAGUE = {
+  season: 2026,
+  updated: "Dec 30, 2026",
+  regWeeks: 14,
+  divisions: {
+    "Division 1": ["No-Huddle Tommy","Pass Rush Keith","GOATness","Crew 2","Primetime Tim"],
+    "Division 2": ["Minissale","Joey Doesn’t know Ditka","ChatGPTD","Da Booshi Boyz","Caucasian Rush Hour"]
+  },
+  schedule: {
+    1: [["GOATness","Primetime Tim"],["Da Booshi Boyz","ChatGPTD"],["Joey Doesn’t know Ditka","Minissale"],["Pass Rush Keith","Crew 2"],["Caucasian Rush Hour","No-Huddle Tommy"]],
+    2: [["GOATness","Crew 2"],["Da Booshi Boyz","Caucasian Rush Hour"],["Primetime Tim","Minissale"],["Joey Doesn’t know Ditka","ChatGPTD"],["Pass Rush Keith","No-Huddle Tommy"]],
+    3: [["GOATness","Pass Rush Keith"],["Da Booshi Boyz","Joey Doesn’t know Ditka"],["Primetime Tim","No-Huddle Tommy"],["ChatGPTD","Crew 2"],["Caucasian Rush Hour","Minissale"]],
+    4: [["GOATness","Caucasian Rush Hour"],["Da Booshi Boyz","Crew 2"],["Primetime Tim","ChatGPTD"],["Joey Doesn’t know Ditka","Pass Rush Keith"],["No-Huddle Tommy","Minissale"]],
+    5: [["GOATness","Minissale"],["Da Booshi Boyz","Primetime Tim"],["Joey Doesn’t know Ditka","Crew 2"],["Pass Rush Keith","Caucasian Rush Hour"],["ChatGPTD","No-Huddle Tommy"]],
+    6: [["GOATness","No-Huddle Tommy"],["Da Booshi Boyz","Pass Rush Keith"],["Primetime Tim","Crew 2"],["Joey Doesn’t know Ditka","Caucasian Rush Hour"],["ChatGPTD","Minissale"]],
+    7: [["GOATness","Joey Doesn’t know Ditka"],["Da Booshi Boyz","Minissale"],["Primetime Tim","Pass Rush Keith"],["ChatGPTD","Caucasian Rush Hour"],["Crew 2","No-Huddle Tommy"]],
+    8: [["GOATness","Primetime Tim"],["Da Booshi Boyz","No-Huddle Tommy"],["Joey Doesn’t know Ditka","Caucasian Rush Hour"],["Pass Rush Keith","Crew 2"],["ChatGPTD","Minissale"]],
+    9: [["GOATness","Da Booshi Boyz"],["Primetime Tim","Caucasian Rush Hour"],["Joey Doesn’t know Ditka","No-Huddle Tommy"],["Pass Rush Keith","ChatGPTD"],["Crew 2","Minissale"]],
+    10: [["GOATness","ChatGPTD"],["Da Booshi Boyz","No-Huddle Tommy"],["Primetime Tim","Joey Doesn’t know Ditka"],["Pass Rush Keith","Minissale"],["Crew 2","Caucasian Rush Hour"]],
+    11: [["GOATness","Crew 2"],["Da Booshi Boyz","Caucasian Rush Hour"],["Primetime Tim","ChatGPTD"],["Joey Doesn’t know Ditka","Minissale"],["Pass Rush Keith","No-Huddle Tommy"]],
+    12: [["GOATness","Pass Rush Keith"],["Da Booshi Boyz","Joey Doesn’t know Ditka"],["Primetime Tim","No-Huddle Tommy"],["ChatGPTD","Caucasian Rush Hour"],["Crew 2","Minissale"]],
+    13: [["GOATness","No-Huddle Tommy"],["Da Booshi Boyz","Minissale"],["Primetime Tim","Crew 2"],["Joey Doesn’t know Ditka","ChatGPTD"],["Pass Rush Keith","Caucasian Rush Hour"]],
+    14: [["Crew 2","Minissale"],["Pass Rush Keith","No-Huddle Tommy"],["Caucasian Rush Hour","Primetime Tim"],["Da Booshi Boyz","ChatGPTD"],["GOATness","Joey Doesn’t know Ditka"]]
+  },
+  // Points for every team, every week (from Yahoo)
+  scores: {
+    1: {"GOATness":195.06,"Da Booshi Boyz":159.97,"Primetime Tim":129.76,"Joey Doesn’t know Ditka":187.51,"Pass Rush Keith":209.8,"ChatGPTD":205.74,"Crew 2":181.51,"Caucasian Rush Hour":152.75,"No-Huddle Tommy":147.72,"Minissale":190.49},
+    2: {"GOATness":173.99,"Da Booshi Boyz":95.95,"Primetime Tim":160.7,"Joey Doesn’t know Ditka":150.99,"Pass Rush Keith":173.48,"ChatGPTD":145.82,"Crew 2":146.75,"Caucasian Rush Hour":151.64,"No-Huddle Tommy":192.26,"Minissale":170},
+    3: {"GOATness":176.22,"Da Booshi Boyz":136.35,"Primetime Tim":170.98,"Joey Doesn’t know Ditka":161.58,"Pass Rush Keith":182.85,"ChatGPTD":147.36,"Crew 2":135.88,"Caucasian Rush Hour":170.37,"No-Huddle Tommy":211.95,"Minissale":154.05},
+    4: {"GOATness":179.58,"Da Booshi Boyz":151.9,"Primetime Tim":142.94,"Joey Doesn’t know Ditka":143.44,"Pass Rush Keith":254.71,"ChatGPTD":186.59,"Crew 2":170.05,"Caucasian Rush Hour":146.1,"No-Huddle Tommy":176.89,"Minissale":200.31},
+    5: {"GOATness":141.3,"Da Booshi Boyz":191.2,"Primetime Tim":209.76,"Joey Doesn’t know Ditka":208.4,"Pass Rush Keith":184.16,"ChatGPTD":170.81,"Crew 2":198.14,"Caucasian Rush Hour":144.68,"No-Huddle Tommy":211.23,"Minissale":164.82},
+    6: {"GOATness":158.35,"Da Booshi Boyz":154.49,"Primetime Tim":129.9,"Joey Doesn’t know Ditka":164.98,"Pass Rush Keith":137.12,"ChatGPTD":156,"Crew 2":121.41,"Caucasian Rush Hour":145.4,"No-Huddle Tommy":164.88,"Minissale":159.57},
+    7: {"GOATness":147.2,"Da Booshi Boyz":191.85,"Primetime Tim":197.04,"Joey Doesn’t know Ditka":179.54,"Pass Rush Keith":175.65,"ChatGPTD":111.13,"Crew 2":168.41,"Caucasian Rush Hour":143.85,"No-Huddle Tommy":192.07,"Minissale":176.83},
+    8: {"GOATness":179.24,"Da Booshi Boyz":134.89,"Primetime Tim":148.67,"Joey Doesn’t know Ditka":203.08,"Pass Rush Keith":180.4,"ChatGPTD":163.31,"Crew 2":205.16,"Caucasian Rush Hour":162.88,"No-Huddle Tommy":176.86,"Minissale":133.44},
+    9: {"GOATness":172.06,"Da Booshi Boyz":179.77,"Primetime Tim":136.67,"Joey Doesn’t know Ditka":125.5,"Pass Rush Keith":221.44,"ChatGPTD":164.4,"Crew 2":110.61,"Caucasian Rush Hour":145.47,"No-Huddle Tommy":208.71,"Minissale":124},
+    10: {"GOATness":177.95,"Da Booshi Boyz":140.97,"Primetime Tim":158.96,"Joey Doesn’t know Ditka":226.68,"Pass Rush Keith":174.67,"ChatGPTD":195.39,"Crew 2":220.72,"Caucasian Rush Hour":172.58,"No-Huddle Tommy":198.65,"Minissale":134.63},
+    11: {"GOATness":150.86,"Da Booshi Boyz":198.95,"Primetime Tim":64.56,"Joey Doesn’t know Ditka":151.99,"Pass Rush Keith":179.08,"ChatGPTD":160.48,"Crew 2":133.37,"Caucasian Rush Hour":120.83,"No-Huddle Tommy":137.31,"Minissale":173.4},
+    12: {"GOATness":161.38,"Da Booshi Boyz":182.12,"Primetime Tim":187.89,"Joey Doesn’t know Ditka":170.65,"Pass Rush Keith":193.18,"ChatGPTD":172.04,"Crew 2":148.42,"Caucasian Rush Hour":178.79,"No-Huddle Tommy":190.49,"Minissale":196.9},
+    13: {"GOATness":197.14,"Da Booshi Boyz":170.32,"Primetime Tim":133.15,"Joey Doesn’t know Ditka":133.08,"Pass Rush Keith":155.67,"ChatGPTD":177,"Crew 2":163.94,"Caucasian Rush Hour":65.96,"No-Huddle Tommy":166.72,"Minissale":152.98},
+    14: {"GOATness":152.49,"Da Booshi Boyz":131.3,"Primetime Tim":198.12,"Joey Doesn’t know Ditka":176.85,"Pass Rush Keith":143.02,"ChatGPTD":179.11,"Crew 2":198.67,"Caucasian Rush Hour":164.52,"No-Huddle Tommy":140.76,"Minissale":188.57},
+    15: {"GOATness":232.66,"Da Booshi Boyz":142.72,"Primetime Tim":109.56,"Joey Doesn’t know Ditka":141.12,"Pass Rush Keith":154.21,"ChatGPTD":164.46,"Crew 2":156.63,"Caucasian Rush Hour":180.66,"No-Huddle Tommy":176.03,"Minissale":208.98},
+    16: {"GOATness":170.03,"Da Booshi Boyz":107.6,"Primetime Tim":108.28,"Joey Doesn’t know Ditka":176.33,"Pass Rush Keith":129.34,"ChatGPTD":139.31,"Crew 2":158.97,"Caucasian Rush Hour":156.68,"No-Huddle Tommy":97.82,"Minissale":198.46}
+    // 17: { ... }  (Week 17 lineups are set on lineup.html; points from Yahoo stats)
+  },
+  playoffs: [
+    { week:15, round:"Round 1", short:"Rd 1" },
+    { week:16, round:"Semifinals", short:"Semis" },
+    { week:17, round:"Championship", short:"Final" }
+  ],
+  bonuses: [
+    { week:2,  title:"Most Superflex Points", prize:50, winner:"Da Booshi Boyz", note:"Stafford, 33.22 pts" },
+    { week:7,  title:"Most Points Scored", prize:50, winner:"Primetime Tim", note:"197.04 pts" },
+    { week:11, title:"Most Kicker Points", prize:50, winner:"Da Booshi Boyz", note:"Tyler Bass, 18.50 pts" },
+    { week:15, title:"Most Touchdowns", prize:50, winner:"GOATness", note:"11 TDs (Minissale 2nd, 10)" }
+  ],
+  payouts: {
+    entry: 200,
+    pools: [
+      { name:"Total Points", sub:"Weeks 1–17", places:[675,300,150] },
+      { name:"Playoffs", sub:"Head-to-head bracket", places:[475,200] }
+    ]
+  },
+  tieNote: "Division 2 finished in a three-way tie at 16-12 between Joey Doesn’t know Ditka, ChatGPTD and Minissale. Points scored breaks it: Joey (2,384.27) wins the division, then ChatGPTD (2,335.18), then Minissale (2,319.99). If the league uses head-to-head instead, Minissale (3-1 against the other two) would win the division."
+};
+
+/* ------------------------- calculations ------------------------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ord = n => n + ({1:"st",2:"nd",3:"rd"}[n] || "th");
+const f2 = n => (+n).toFixed(2);
+const teams = Object.values(LEAGUE.divisions).flat();
+const divOf = {}; Object.entries(LEAGUE.divisions).forEach(([d,ts],i) => ts.forEach(t => divOf[t] = i));
+const S = LEAGUE.scores, R = LEAGUE.regWeeks;
+const full = w => S[w] && teams.every(t => S[w][t] != null);
+const median = w => { const v = teams.map(t => S[w][t]).sort((a,b) => a-b); return (v[4]+v[5])/2; };
+
+const rec = {}; teams.forEach(t => rec[t] = {w:0,l:0,hw:0,hl:0,mw:0,ml:0,dw:0,dl:0,pf:0,pa:0,form:[],vs:{}});
+let lastReg = 0;
+for (let w = 1; w <= R; w++) {
+  if (!full(w)) continue;
+  lastReg = w;
+  const m = median(w);
+  LEAGUE.schedule[w].forEach(([a,b]) => [[a,b],[b,a]].forEach(([x,y]) => {
+    const r = rec[x], sx = S[w][x], sy = S[w][y], won = sx > sy;
+    r.pf += sx; r.pa += sy;
+    won ? r.hw++ : r.hl++;
+    (r.vs[y] ||= [0,0])[won ? 0 : 1]++;
+    if (divOf[x] === divOf[y]) won ? r.dw++ : r.dl++;
+    sx > m ? r.mw++ : r.ml++;
+    r.form.push(won ? "w" : "l");
+  }));
+}
+teams.forEach(t => { const r = rec[t]; r.w = r.hw + r.mw; r.l = r.hl + r.ml; });
+const cmp = (a,b) => (rec[b].w - rec[a].w) || (rec[b].pf - rec[a].pf);
+const regDone = lastReg === R;
+
+// seeds
+const divSorted = Object.values(LEAGUE.divisions).map(ts => [...ts].sort(cmp));
+const winners = divSorted.map(d => d[0]).sort(cmp);
+const rest = teams.filter(t => !winners.includes(t)).sort(cmp);
+const seedList = [...winners, ...rest].slice(0, 6);
+const seedOf = {}; seedList.forEach((t,i) => seedOf[t] = i+1);
+
+// playoff results from scores
+// A tied playoff score goes to the team with the better regular-season
+// head-to-head record against the other; if that is even, more total season
+// points (Week 1 through that playoff week) wins; last resort, higher seed.
+const seasonPts = (t, w) => { let n = 0; for (let i = 1; i <= w; i++) if (full(i)) n += S[i][t]; return n; };
+function tieWinner(a, b, w){
+  const [aw, al] = rec[a].vs[b] || [0,0];
+  if (aw !== al) return aw > al ? a : b;
+  const pa = seasonPts(a, w), pb = seasonPts(b, w);
+  if (pa !== pb) return pa > pb ? a : b;
+  return seedOf[a] < seedOf[b] ? a : b;
+}
+function play(w, a, b){
+  const g = { a, b, sa:null, sb:null, win:null, week:w };
+  if (a && b && full(w)) {
+    g.sa = S[w][a]; g.sb = S[w][b];
+    g.win = g.sa > g.sb ? a : g.sb > g.sa ? b : tieWinner(a, b, w);
+  }
+  return g;
+}
+const [s1,s2,s3,s4,s5,s6] = seedList;
+const r1 = [play(15, s3, s6), play(15, s4, s5)];
+let semis;
+if (r1.every(g => g.win)) {
+  const adv = r1.map(g => g.win).sort((a,b) => seedOf[a] - seedOf[b]);
+  semis = [play(16, s1, adv[1]), play(16, s2, adv[0])];
+} else {
+  semis = [{a:s1,b:null,phB:"Lowest seed that wins this week",week:16}, {a:s2,b:null,phB:"Other winner from this week",week:16}];
+}
+const fin = semis.every(g => g.win) ? play(17, semis[0].win, semis[1].win) : {a:null,b:null,phA:"Semifinal winner",phB:"Semifinal winner",week:17};
+const rounds = {15:r1, 16:semis, 17:[fin]};
+const liveWeek = !regDone ? null : [15,16,17].find(w => rounds[w].some(g => !g.win)) || null;
+
+/* ------------------------- header ------------------------- */
+const curWeek = !regDone ? lastReg + 1 : liveWeek || 17;
+$("stBig").textContent = !regDone ? `Week ${curWeek}` : liveWeek ? `Week ${liveWeek}` : "Season final";
+$("stSmall").textContent = !regDone ? "Regular season" : liveWeek ? `Playoffs · ${LEAGUE.playoffs.find(p => p.week === liveWeek).round}` : `${fin.win} are champions`;
+$("foot").textContent = `${LEAGUE.season} season · Updated ${LEAGUE.updated}`;
+
+/* ------------------------- bracket ------------------------- */
+const recStr = t => `${rec[t].w}-${rec[t].l}`;
+function side(t, g, sc, ph){
+  if (!t) return `<div class="side ph"><span class="sd"></span><span class="nm">${esc(ph || "TBD")}</span></div>`;
+  const cls = g.win ? (g.win === t ? "won" : "lost") : "";
+  return `<div class="side ${cls}"><span class="sd">#${seedOf[t]}</span><span class="nm">${esc(t)}</span>${sc != null ? `<span class="sc">${f2(sc)}</span>` : `<span class="rc">${recStr(t)}</span>`}</div>`;
+}
+const roundName = w => LEAGUE.playoffs.find(p => p.week === w).round;
+function bk(g){
+  const now = g.week === liveWeek;
+  return `<div class="bk${g.week===17?' final':''}${now?' now':''}"><div class="tag">${roundName(g.week)} · Wk ${g.week}${now?'<b><span class="dot"></span>Playing now</b>':''}</div>${side(g.a,g,g.sa,g.phA)}<hr>${side(g.b,g,g.sb,g.phB)}${g.week===17&&g.win?`<div class="champ">${esc(g.win)} wins it all</div>`:''}</div>`;
+}
+const byeCard = t => `<div class="bk bye"><div class="tag">Round 1 · Wk 15</div>${side(t,{},null)}</div>`;
+$("brStatus").textContent = regDone ? "Seeds set after Week 14" : "Projected";
+{
+  const tm = (t, g, sc, ph) => t
+    ? `<div class="tm ${g.win ? (g.win===t ? 'w' : 'l') : ''}"><span class="sd">${seedOf[t]}</span><span class="nm">${esc(t)}</span><span class="sc${sc!=null?'':' rec'}">${sc!=null ? f2(sc) : recStr(t)}</span></div>`
+    : `<div class="tm ph"><span class="sd"></span><span class="nm">${esc(ph || 'TBD')}</span><span class="sc"></span></div>`;
+  const box = (g, cls='', extra='') => `<div class="mb ${cls}${g.week===liveWeek ? ' now' : ''}">${g.week===liveWeek ? '<div class="live"><i></i>Playing now</div>' : ''}${tm(g.a, g, g.sa, g.phA)}${tm(g.b, g, g.sb, g.phB)}${extra}</div>`;
+  const bye = t => `<div class="mb">${tm(t, {}, null)}<div class="byetag">Round 1 bye</div></div>`;
+  const head = w => w === 17 ? 'Championship' : w === liveWeek ? 'This week' : w === liveWeek + 1 ? 'Next week' : roundName(w);
+  const hd = w => `<div class="bh">${head(w)}<small>Week ${w}${w===17?'':' · '+roundName(w)}</small></div>`;
+  const slot = x => `<div class="sl">${x}</div>`;
+  const grp = (a, b) => `<div class="gp">${slot(a)}${slot(b)}</div>`;
+  $("brGrid").innerHTML =
+    `<div class="bc r1">${hd(15)}<div class="bb">${grp(bye(s1), box(r1[1]))}${grp(bye(s2), box(r1[0]))}</div></div>` +
+    `<div class="bn"><div class="bh"></div><div class="bb"><div class="gp"><i class="brk"></i></div><div class="gp"><i class="brk"></i></div></div></div>` +
+    `<div class="bc sf">${hd(16)}<div class="bb"><div class="gp">${slot(box(semis[0]))}${slot(box(semis[1]))}</div></div></div>` +
+    `<div class="bn"><div class="bh"></div><div class="bb"><div class="gp"><i class="brk"></i></div></div></div>` +
+    `<div class="bc fn">${hd(17)}<div class="bb"><div class="gp">${slot(box(fin, 'final', fin.win ? `<div class="champ2">Champion: ${esc(fin.win)}</div>` : ''))}</div></div></div>`;
+}
+if (LEAGUE.tieNote) { $("tieFlag").hidden = false; $("tieFlag").innerHTML = `<div><b>Tiebreaker:</b> ${esc(LEAGUE.tieNote)}</div>`; }
+
+/* ------------------------- standings ------------------------- */
+$("stAsOf").textContent = `Through Week ${lastReg}`;
+$("divs").innerHTML = Object.keys(LEAGUE.divisions).map((name,i) => {
+  const rows = divSorted[i].map(t => { const r = rec[t]; const sd = seedOf[t];
+    return `<tr class="${sd?'po':''}"><td class="team"><span class="seed">${sd?'#'+sd:''}</span>${esc(t)}</td>
+      <td class="rec">${r.w}-${r.l}</td><td>${r.hw}-${r.hl}</td><td>${r.mw}-${r.ml}</td><td class="hide-sm">${r.dw}-${r.dl}</td>
+      <td>${f2(r.pf)}<br><span class="sub hide-sm">${f2(r.pa)} PA</span></td>
+      <td class="hide-sm"><span class="form">${r.form.slice(-6).map(f=>`<i class="${f}"></i>`).join('')}</span></td></tr>`; }).join('');
+  return `<div class="card div d${i+1}"><h3>${esc(name)}<small>${divSorted[i][0]} leads</small></h3>
+    <table><thead><tr><th>Team</th><th>Overall</th><th>H2H</th><th>Median</th><th class="hide-sm">Div</th><th>PF</th><th class="hide-sm">Last 6</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}).join('');
+
+/* ------------------------- total points ------------------------- */
+const tot = {}; teams.forEach(t => tot[t] = 0);
+let lastW = 0;
+for (let w = 1; w <= 17; w++) if (full(w)) { lastW = w; teams.forEach(t => tot[t] += S[w][t]); }
+const pOrder = [...teams].sort((a,b) => tot[b] - tot[a]);
+const prizes = LEAGUE.payouts.pools[0].places;
+const hiLast = Math.max(...teams.map(t => S[lastW][t]));
+$("ptsAsOf").textContent = `Through Week ${lastW}`;
+$("ptsRows").innerHTML = pOrder.map((t,i) => `<tr class="${i<prizes.length?'paid':''}${i>=5?' rest':''}">
+  <td class="team"><span class="seed">${i+1}</span>${esc(t)}${i<prizes.length?`<span class="prize">$${prizes[i]}</span>`:''}<div class="bar"><i style="width:${(tot[t]/tot[pOrder[0]]*100).toFixed(1)}%"></i></div></td>
+  <td class="tot">${f2(tot[t])}</td><td class="${S[lastW][t]===hiLast?'hot':''}">${f2(S[lastW][t])}</td>
+  <td class="hide-sm">${i===0?'–':f2(tot[pOrder[0]]-tot[t])}</td></tr>`).join('');
+
+/* ------------------------- weekly scores ------------------------- */
+const bonusOf = w => LEAGUE.bonuses.find(b => b.week === w);
+function bonusHtml(b){
+  return b ? `<div class="bonus"><span class="amt">$${b.prize}</span><div><p><b>Bonus week:</b> ${esc(b.title)}</p><p class="who">${b.winner ? `Won by <b>${esc(b.winner)}</b>${b.note?` · ${esc(b.note)}`:''}` : 'Up for grabs this week'}</p></div></div>` : '';
+}
+function showWeek(n){
+  [...$("weeks").children].forEach(b => b.setAttribute("aria-pressed", +b.dataset.w === n));
+  const po = n > R, done = full(n);
+  const pill = done ? `<span class="pill final">Final</span>` : `<span class="pill up">${n === curWeek ? 'This week' : 'Upcoming'}</span>`;
+  $("meta").innerHTML = `<span class="label">Week ${n}${po?` · Playoffs ${roundName(n)}`:''}${!po&&done?` · Median ${f2(median(n))}`:''}</span>${pill}${po&&!regDone?'<span class="pill up">Projected</span>':''}`;
+  if (po) {
+    $("games").innerHTML = rounds[n].map(bk).join('') + (n === 15 ? byeCard(s1) + byeCard(s2) : '');
+  } else {
+    const m = done ? median(n) : null;
+    const sd = (t, o) => { const sc = S[n]?.[t], won = done ? sc > S[n][o] : null;
+      return `<div class="side ${done?(won?'won':'lost'):''}"><span class="nm">${esc(t)}${done?`<span class="mw ${sc>m?'y':'n'}">${sc>m?'Beat median':'Under median'}</span>`:''}</span>${sc!=null?`<span class="sc">${f2(sc)}</span>`:''}</div>`; };
+    $("games").innerHTML = LEAGUE.schedule[n].map(([a,b]) => `<div class="card game">${sd(a,b)}<hr>${sd(b,a)}</div>`).join('');
+  }
+  let extra = bonusHtml(bonusOf(n));
+  if (po && done) {
+    const ord2 = [...teams].sort((a,b) => S[n][b] - S[n][a]);
+    extra += `<div class="card allpts"><span class="label">Every team’s Week ${n} points (count toward Total Points)</span><ol>${ord2.map(t => `<li><span>${esc(t)}</span><b class="num">${f2(S[n][t])}</b></li>`).join('')}</ol></div>`;
+  }
+  $("extra").innerHTML = extra;
+}
+const wkBtns = [];
+for (let w = 1; w <= R; w++) wkBtns.push(`<button type="button" data-w="${w}" class="${w===curWeek?'live':''}" aria-pressed="false">Wk ${w}</button>`);
+LEAGUE.playoffs.forEach(p => wkBtns.push(`<button type="button" data-w="${p.week}" class="po${p.week===curWeek?' live':''}" aria-pressed="false" title="Week ${p.week}">${p.short}</button>`));
+$("weeks").innerHTML = wkBtns.join('');
+$("weeks").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showWeek(+b.dataset.w); });
+showWeek(regDone ? (liveWeek || 17) : lastReg);
+
+/* ------------------------- payouts ------------------------- */
+const P = LEAGUE.payouts, pot = P.entry * teams.length;
+const poPlace = [fin.win, fin.win ? (fin.win === fin.a ? fin.b : fin.a) : null];
+const ptsLeaders = pOrder;
+const poolHtml = (p, who, lead) => `<details class="card pot fold"><summary><h3>${esc(p.name)}<span class="label">${esc(p.sub)}<span class="chev"></span></span></h3></summary><ol>${p.places.map((amt,i) =>
+  `<li><span>${ord(i+1)} place<small>${who[i] ? `${lead?'Leading: ':''}<b>${esc(who[i])}</b>` : 'To be decided'}</small></span><b>$${amt}</b></li>`).join('')}</ol></details>`;
+const bonusPot = `<details class="card pot wide fold"><summary><h3>Bonus Weeks<span class="label">${LEAGUE.bonuses.length} × $${LEAGUE.bonuses[0].prize}<span class="chev"></span></span></h3></summary><ol>${LEAGUE.bonuses.map(b =>
+  `<li><span>Week ${b.week} · ${esc(b.title)}<small>${b.winner ? `Won by <b>${esc(b.winner)}</b>${b.note?` · ${esc(b.note)}`:''}` : 'Not decided yet'}</small></span><b>$${b.prize}</b></li>`).join('')}</ol></details>`;
+const paid = P.pools.reduce((s,p) => s + p.places.reduce((a,b) => a+b, 0), 0) + LEAGUE.bonuses.reduce((s,b) => s + b.prize, 0);
+$("money").innerHTML =
+  `<div class="card pot entry"><span class="label" style="color:var(--band-muted)">Buy-in</span><div class="big">$${P.entry}</div><p>Per team · $${pot.toLocaleString()} total pot, $${paid.toLocaleString()} paid out</p></div>` +
+  poolHtml(P.pools[0], ptsLeaders, lastW < 17) + poolHtml(P.pools[1], poPlace, false) + bonusPot;
+}
+</script>
+</body></html>

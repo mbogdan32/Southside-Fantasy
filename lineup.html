@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="logo.jpg">
+<title>Southside Fantasy League</title>
+<meta name="claude:search" content="Week 17 lineup page for the Southside Fantasy League. Managers pick a team from the standings, choose starters for each roster slot and submit with their name; each submission is time-stamped and listed. Black, white and chrome scoreboard style.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#EDEEF0,#0B0B0C);--surface:light-dark(#FFFFFF,#161719);--ink:light-dark(#121315,#EEEFF1);--muted:light-dark(#5E6168,#A2A5AC);--line:light-dark(#D5D7DB,#2A2B2F);
+ --soft:light-dark(#E9EAED,#222327);--silver:#C8CCD3;--win:light-dark(#1B6B44,#57C892);--win-soft:light-dark(#DFF0E6,#11301F);--bad:light-dark(#B3261E,#E86A5F);--bad-soft:light-dark(#FBE7E5,#33130F);
+ --band:#050506;--band-fg:#fff;--band-muted:#B7BAC0;
+ --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--f-label:"Barlow Condensed","Arial Narrow",sans-serif;--f-body:"Barlow",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);overflow-x:clip}
+h1,h2,h3{margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:16px}
+.label{font:600 .85rem var(--f-label);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<style>
+.band{background:var(--band);color:var(--band-fg);position:relative;overflow:hidden}
+.band::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 120% at 18% 10%,rgba(255,255,255,.16),transparent 60%);pointer-events:none}
+.band .wrap{position:relative;padding-block:22px;display:flex;gap:16px;align-items:center}
+.crest{width:84px;height:84px;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #fff}
+.crest img{width:100%;height:100%;object-fit:cover;display:block}
+.brand{flex:1}
+.brand h1{font:900 clamp(1.5rem,6.5vw,3.4rem)/.9 var(--f-display);text-transform:uppercase}
+.brand h1 span{display:block;color:var(--silver);font-size:.55em;margin-top:.12em}
+.back{flex:none;color:#fff;font:700 .95rem var(--f-label);text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:10px 12px}
+.back:hover,.back:focus-visible{background:rgba(255,255,255,.12);outline:none}
+@media (max-width:560px){.crest{width:56px;height:56px;border-radius:9px}.band .wrap{gap:10px;padding-block:16px}.back{padding:8px 9px;font-size:.85rem}}
+main .wrap{padding-block:24px 56px;display:flex;flex-direction:column;gap:28px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sec-head h2{font:800 2rem/1 var(--f-display);text-transform:uppercase}
+.note{color:var(--muted);font-size:.93rem;margin:10px 2px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.banner{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:.95rem}
+.banner.bad{background:var(--bad-soft);border-color:var(--bad)}
+.banner.ok{background:var(--win-soft);border-color:var(--win)}
+</style>
+<header class="band"><div class="wrap">
+  <div class="crest"><img src="logo.jpg" alt="Southside Playas Fantasy Football League logo"></div>
+  <div class="brand"><h1>Week 17<span>Lineups</span></h1></div>
+  <a class="back" href="index.html">← League home</a>
+</div></header>
+
+<main><div class="wrap">
+
+<div class="banner" id="access">Connecting to the lineup board…</div>
+
+<style>
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.tb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;min-height:44px}
+.tb:hover{border-color:var(--ink)}
+.tb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tb[aria-pressed=true]{border:2px solid var(--ink);background:var(--soft)}
+.tb .top{display:flex;gap:8px;align-items:baseline}
+.tb .rk{font:700 .9rem var(--f-label);color:var(--muted);width:1.6em;flex:none}
+.tb .nm{font-weight:600;flex:1}
+.tb .rc{font:800 1.05rem var(--f-display);font-variant-numeric:tabular-nums}
+.tb .st{font-size:.85rem;color:var(--muted);padding-left:calc(1.6em + 8px)}
+.tb .st.done{color:var(--win);font-weight:600}
+.tag{font:700 .72rem var(--f-label);border-radius:4px;padding:0 6px;border:1px solid var(--ink);margin-left:6px;vertical-align:1px}
+</style>
+<section id="pick">
+  <div class="sec-head"><h2>Pick your team</h2><span class="label">Point standings · Weeks 1–16</span></div>
+  <div class="teams" id="teams"></div>
+</section>
+
+<style>
+#editor{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:0 0 40px}
+#editor .ed{max-width:1100px;margin:16px auto 0;width:calc(100% - 24px)}
+.edbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--band);color:#fff}
+.edbar .label{color:var(--band-muted)}
+.backbtn{font:700 1rem var(--f-label);color:#fff;background:transparent;border:1px solid rgba(255,255,255,.45);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+.backbtn:hover,.backbtn:focus-visible{background:rgba(255,255,255,.14);outline:none}
+body.modal{overflow:hidden}
+.ed{padding:16px}
+.ed h3{font:900 1.7rem/1 var(--f-display);text-transform:uppercase}
+.ed .sub{color:var(--muted);font-size:.93rem;margin:4px 0 14px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 16px}
+.slot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.slot{--c:var(--muted);--ct:#fff;border-left:5px solid var(--c);padding:8px 10px 8px 8px;border-radius:8px;border-top:0!important;background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+.slots{gap:8px 16px!important}
+button.slot{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px}
+button.slot{border-left:5px solid var(--c);padding:8px 10px 8px 8px;border-radius:8px;background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+button.slot:hover:not(.lk){background:color-mix(in srgb,var(--c) 26%,var(--surface))}
+.picker[hidden]{display:none}
+button.slot:focus-visible,button.brow:focus-visible,.opt:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.slot.lk{cursor:default;opacity:.8}
+.pn{font-size:.92rem;font-weight:600;line-height:1.25}
+.pt{font-weight:500;color:var(--muted);font-size:.82rem}
+.empty{color:var(--bad);font-weight:600}
+.sw{flex:none;font:700 .78rem var(--f-label);border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 8px;color:var(--ink)}
+button.brow{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #26282C}
+button.brow.lk{cursor:default;opacity:.6}
+.benchbox .pt{color:#8A8D93}
+.picker{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:min(560px,100%);max-height:82vh;display:flex;flex-direction:column;border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+@media (min-width:700px){.picker{align-items:center}.sheet{border-radius:14px}}
+.pkh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.pkh h4{margin:0;font:800 1.3rem var(--f-display);text-transform:uppercase}
+.pkx{font:700 .95rem var(--f-label);background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+.pkl{overflow-y:auto;padding:4px 0 16px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:10px 16px;border-top:1px solid var(--line)}
+.opt:first-child{border-top:0}
+.opt:hover{background:var(--soft)}
+.opt.off{cursor:not-allowed;opacity:.45}
+.opt .on{font-size:.9rem;font-weight:600}
+.opt .gm{grid-column:1}
+.otag{grid-row:1 / span 2;grid-column:2;align-self:center;font:700 .75rem var(--f-label);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:2px 6px}
+.slchip{display:inline-block;font:700 .75rem var(--f-label);background:var(--c);color:var(--ct,#fff);border-radius:4px;padding:1px 6px;margin-right:6px}
+.benchbox{margin-top:16px;background:#0E0F11;border:1px solid #33353A;border-radius:10px;padding:10px 12px;color:#9A9DA3}
+.benchbox:empty{display:none}
+.bh2{font:800 1.2rem var(--f-display);text-transform:uppercase;color:#D5D7DB;padding:2px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.bh2 span{font:600 .85rem var(--f-label);text-transform:none;color:#8A8D93}
+.brow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #26282C}
+.bpos{font:700 .8rem var(--f-label);width:3.4em;flex:none;text-align:center;background:#2A2C30;color:#B7BAC0;border-radius:6px;padding:4px 0}
+.binfo{display:flex;flex-direction:column;min-width:0}
+.bn2{color:#C3C6CB;font-weight:600}
+.benchbox .gm{color:#8A8D93}
+.benchbox .gm b{color:#C3C6CB}
+.slot>b,.chip{font:700 .9rem var(--f-label);width:4.9em;flex:none;text-align:center;background:var(--c);color:var(--ct);border-radius:6px;padding:6px 0}
+.slot>b,.chip,.slchip{background:color-mix(in srgb,var(--c) 72%,var(--surface))!important}
+.qb{--c:#D93025}.rb{--c:#1E63D6}.wr{--c:#1F8A4C}.te{--c:#7B3FC4}.fx{--c:#F2C200;--ct:#1A1A1A}.sf{--c:#E8710A}.k{--c:#7A7F87}.df{--c:#7A4A23}
+.pk{flex:1;display:flex;flex-direction:column;gap:3px}
+.gm{font-size:.85rem;color:var(--muted);min-height:1.2em}
+.gm b{color:var(--ink)}
+.ptot{margin:14px 0 0;font:600 1rem var(--f-body)}
+.ptot b{font:800 1.4rem var(--f-display)}
+.tag.money{border-color:var(--win);color:var(--win)}
+@media (max-width:560px){.slot>b{width:3.9em;font-size:.75rem}.slot{gap:7px;padding-left:6px}.gm{font-size:.8rem}}
+select,input[type=text]{font:16px var(--f-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
+select:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.bench{margin-top:14px;font-size:.9rem;color:var(--muted)}
+.bench b{color:var(--ink);font-weight:600}
+.submit{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.submit label{flex:1 1 220px;display:flex;flex-direction:column;gap:4px;font:600 .9rem var(--f-label);color:var(--muted)}
+button.go{font:700 1.05rem var(--f-label);background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:0 22px;min-height:44px;cursor:pointer}
+button.go:disabled{opacity:.45;cursor:not-allowed}
+button.go:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#msg{margin-top:12px}
+.cur{margin-top:16px;padding:12px 14px}
+.cur ol{margin:6px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:0 16px}
+.cur li{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px 0;font-size:.95rem}
+.cur li{--c:var(--muted);--ct:#fff;align-items:center}
+.cur li .chip{padding:3px 0;font-size:.8rem}
+.cur li span:nth-child(2){flex:1}
+.cur .pts{font-weight:700;font-variant-numeric:tabular-nums}
+.cur .tot{margin-top:8px;font:800 1.3rem var(--f-display)}
+.hist{margin-top:12px;font-size:.88rem;color:var(--muted)}
+.hist li{padding:3px 0}
+.hist ul{margin:2px 0 4px;padding-left:18px}
+.who{display:block;font-size:.78rem;color:var(--muted)}
+.lock{font:700 .75rem var(--f-label);color:var(--bad);border:1px solid var(--bad);border-radius:4px;padding:0 5px;margin-right:4px}
+.slot.lk select{opacity:.7}
+</style>
+<section id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="edName">
+  <div class="edbar"><button type="button" class="backbtn" id="closeEd">← Back to teams</button><span class="label" id="edBarTeam"></span></div>
+  <div class="card ed">
+    <h3 id="edName" tabindex="-1"></h3>
+    <p class="sub" id="edSub"></p>
+    <div class="slots" id="slots"></div>
+    <p class="ptot" id="projTot"></p>
+    <p class="bench" id="lockNote"></p>
+    <div class="benchbox" id="bench"></div>
+    <div class="picker" id="picker" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="pkh"><h4 id="pkTitle"></h4><button type="button" class="pkx" id="pkClose">Cancel</button></div><div class="pkl" id="pkList"></div></div></div>
+    <form class="submit" id="form">
+      <label for="who">Your name<input type="text" id="who" autocomplete="name" maxlength="40" required></label>
+      <button class="go" id="go" type="submit">Submit lineup</button>
+    </form>
+    <div id="msg"></div>
+    <div class="card cur" id="cur" hidden></div>
+    <ul class="hist" id="hist"></ul>
+  </div>
+</section>
+
+<style>
+.faq{overflow:hidden}
+.faq details{border-top:1px solid var(--line)}
+.faq details:first-child{border-top:0}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;min-height:44px;font:700 1.1rem var(--f-label)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.faq summary::after{content:"";width:9px;height:9px;flex:none;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px)}
+.faq details[open] summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
+.faq .a{padding:0 16px 14px;color:var(--muted);font-size:.97rem}
+.faq .a b{color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.legend span{--ct:#fff;background:var(--c);color:var(--ct);font:700 .8rem var(--f-label);border-radius:6px;padding:3px 8px}
+</style>
+<section>
+  <div class="sec-head"><h2>How it works</h2><span class="label">Tap a question</span></div>
+  <div class="card faq">
+    <details><summary>Why set lineups here?</summary><div class="a">Yahoo’s season stopped after Week 16, but our league plays through Week 17. Lineups for Week 17 are set on this page instead.</div></details>
+    <details><summary>How do I submit?</summary><div class="a">Tap your team, then tap any starting spot or bench player to swap players in or out. Players can move between WR, flex and superflex. When all <b>11 starting spots</b> are filled, type your name and press <b>Submit lineup</b>. Your Week 16 lineup is filled in to start, so just change what you need.</div></details>
+    <details><summary>Who submitted it?</summary><div class="a">Every submission saves <b>the name typed in</b>, <b>the exact time</b> and a <b>device tag</b> for the phone or computer it came from. The team list and the lineup on file show both, and the submission history lists every one.</div></details>
+    <details><summary>Can I change it?</summary><div class="a">Yes, <b>until each player’s NFL game kicks off</b>. You can swap starters and bench players or move players between spots. Once a player’s game starts he’s <b>locked</b>: he stays where he is, and a bench player whose game started can’t be moved in. Every change is listed with the name and time it was made.</div></details>
+    <details><summary>Where do projections come from?</summary><div class="a">Opponents, kickoff times and projected points come from Yahoo, using a league with <b>exactly the same scoring rules</b> as ours.</div></details>
+    <details><summary>How are points scored?</summary><div class="a">After the games, each starter’s actual Yahoo points are added up. Week 17 points decide the <b>Championship</b> (Minissale vs GOATness) and count toward <b>Total Points</b> for every team.</div></details>
+    <details><summary>What do the colors mean?</summary><div class="a">Each starting spot is color-coded by position:
+      <div class="legend"><span class="qb" style="background:var(--c)">QB</span><span class="rb" style="background:var(--c)">RB</span><span class="wr" style="background:var(--c)">WR</span><span class="te" style="background:var(--c)">TE</span><span class="fx" style="background:var(--c);color:#1A1A1A">W/R/T flex</span><span class="sf" style="background:var(--c)">Q/W/R/T superflex</span><span class="k" style="background:var(--c)">K</span><span class="df" style="background:var(--c)">DEF</span></div></div></details>
+    <details><summary>When is the deadline?</summary><div class="a">Each player has his own deadline: <b>his game’s kickoff</b>. Week 17 starts <b>Thursday 7:15 pm CT</b> (Baltimore at Cincinnati) and ends <b>Monday 7:15 pm CT</b> (Houston at Green Bay). If you never submit, your Week 16 lineup is used.</div></details>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+{
+const ROSTERS = {"GOATness": [["Caleb Williams", "QB", "Chi", "40900", "QB"], ["Blake Corum", "RB", "LAR", "40962", "RB"], ["Travis Etienne Jr.", "RB", "NO", "33413", "RB"], ["Matthew Golden", "WR", "GB", "41808", "WR"], ["DK Metcalf", "WR", "Pit", "31896", "WR"], ["Dalton Kincaid", "TE", "Buf", "40048", "TE"], ["Kenneth Walker III", "RB", "KC", "33996", "W/R/T"], ["Jahmyr Gibbs", "RB", "Det", "40059", "W/R/T"], ["Bo Nix", "QB", "Den", "40875", "Q/W/R/T"], ["Jordyn Tyson", "WR", "NO", "42630", "BN"], ["Mike Evans", "WR", "SF", "27535", "BN"], ["Jaylen Waddle", "WR", "Den", "33394", "BN"], ["Mike Gesicki", "TE", "Cin", "31012", "BN"], ["Josh Downs", "WR", "KC", "40126", "BN"], ["Tank Dell", "WR", "Hou", "40097", "BN"], ["Quinshon Judkins", "RB", "Cle", "41821", "BN"], ["Evan McPherson", "K", "Cin", "33537", "K"], ["Lions", "DEF", "Det", "DEF-Det", "DEF"]], "Da Booshi Boyz": [["Cam Ward", "QB", "Ten", "41786", "QB"], ["Jonah Coleman", "RB", "Den", "42730", "RB"], ["Javonte Williams", "RB", "Dal", "33423", "RB"], ["DJ Moore", "WR", "Buf", "30994", "WR"], ["Ladd McConkey", "WR", "LAC", "40908", "WR"], ["Colston Loveland", "TE", "Chi", "41795", "TE"], ["Rhamondre Stevenson", "RB", "NE", "33508", "W/R/T"], ["KC Concepcion Jr.", "WR", "Cle", "42646", "W/R/T"], ["Trevor Lawrence", "QB", "Jax", "33389", "Q/W/R/T"], ["Matthew Stafford", "QB", "LAR", "9265", "BN"], ["Zach Charbonnet", "RB", "Sea", "40075", "BN"], ["Caleb Douglas", "WR", "Mia", "42697", "BN"], ["Kaelon Black", "RB", "SF", "42712", "BN"], ["Harrison Wallace III", "WR", "Ari", "42979", "BN"], ["Tommy Tremble", "TE", "Car", "33471", "BN"], ["Tyler Bass", "K", "Buf", "32858", "K"], ["Buccaneers", "DEF", "TB", "DEF-TB", "DEF"], ["Texans", "DEF", "Hou", "DEF-Hou", "BN"]], "Primetime Tim": [["Sam Darnold", "QB", "Sea", "30973", "QB"], ["Dylan Sampson", "RB", "Cle", "41907", "RB"], ["Bucky Irving", "RB", "TB", "40993", "RB"], ["Drake London", "WR", "Atl", "33963", "WR"], ["Jameson Williams", "WR", "Det", "33967", "WR"], ["Harold Fannin Jr.", "TE", "Cle", "41877", "TE"], ["George Pickens", "WR", "Dal", "34007", "W/R/T"], ["Carnell Tate", "WR", "Ten", "42626", "W/R/T"], ["Michael Penix Jr.", "QB", "Atl", "40889", "Q/W/R/T"], ["Wan'Dale Robinson", "WR", "Ten", "33998", "BN"], ["Woody Marks", "RB", "Hou", "41902", "BN"], ["Jeremiyah Love", "RB", "Ari", "42625", "BN"], ["Davante Adams", "WR", "LAR", "27581", "BN"], ["Jonathon Brooks", "RB", "Car", "40926", "BN"], ["Kenny Gainwell", "RB", "TB", "33538", "BN"], ["Mike Washington Jr.", "RB", "LV", "42744", "BN"], ["Cam Little", "K", "Jax", "41062", "K"], ["Patriots", "DEF", "NE", "DEF-NE", "DEF"]], "Joey Doesn’t know Ditka": [["Joe Burrow", "QB", "Cin", "32671", "QB"], ["Bhayshul Tuten", "RB", "Jax", "41900", "RB"], ["D'Andre Swift", "RB", "Chi", "32705", "RB"], ["Jaxon Smith-Njigba", "WR", "Sea", "40041", "WR"], ["Parker Washington", "WR", "Jax", "40234", "WR"], ["Brenton Strange", "TE", "Jax", "40078", "TE"], ["Ollie Gordon II", "RB", "Mia", "41969", "W/R/T"], ["Sean Tucker", "RB", "TB", "40742", "W/R/T"], ["Justin Herbert", "QB", "LAC", "32676", "Q/W/R/T"], ["Khalil Shakir", "WR", "Buf", "34104", "BN"], ["Pat Freiermuth", "TE", "Pit", "33443", "BN"], ["Shedeur Sanders", "QB", "Cle", "41930", "BN"], ["Deebo Samuel Sr.", "WR", "SF", "31868", "BN"], ["Devaughn Vele", "WR", "NO", "41097", "BN"], ["Josh Cameron", "WR", "Jax", "42813", "BN"], ["Dallas Goedert", "TE", "Phi", "31019", "BN"], ["A.J. Brown", "WR", "NE", "31883", "IR"], ["Cairo Santos", "K", "Chi", "28227", "K"], ["Broncos", "DEF", "Den", "DEF-Den", "DEF"]], "Pass Rush Keith": [["Brock Purdy", "QB", "SF", "34218", "QB"], ["Kyren Williams", "RB", "LAR", "34120", "RB"], ["Justice Hill", "RB", "Bal", "31945", "RB"], ["Tee Higgins", "WR", "Cin", "32703", "WR"], ["Nico Collins", "WR", "Hou", "33477", "WR"], ["Tyler Warren", "TE", "Ind", "41799", "TE"], ["Christian Watson", "WR", "GB", "33989", "W/R/T"], ["CeeDee Lamb", "WR", "Dal", "32687", "W/R/T"], ["Anthony Richardson Sr.", "QB", "Ind", "40040", "Q/W/R/T"], ["Pat Bryant", "WR", "Den", "41860", "BN"], ["Jacory Croskey-Merritt", "RB", "Was", "42010", "BN"], ["T.J. Hockenson", "TE", "Min", "31840", "BN"], ["Jordan Mason", "RB", "Min", "34320", "BN"], ["Emmett Johnson", "RB", "KC", "42796", "BN"], ["Ka'imi Fairbairn", "K", "Hou", "29792", "K"], ["Saints", "DEF", "NO", "DEF-NO", "DEF"], ["49ers", "DEF", "SF", "DEF-SF", "BN"]], "ChatGPTD": [["Patrick Mahomes", "QB", "KC", "30123", "QB"], ["Breece Hall", "RB", "NYJ", "33991", "RB"], ["Chuba Hubbard", "RB", "Car", "33514", "RB"], ["Justin Jefferson", "WR", "Min", "32692", "WR"], ["Garrett Wilson", "WR", "NYJ", "33965", "WR"], ["Sam LaPorta", "TE", "Det", "40064", "TE"], ["Malik Nabers", "WR", "NYG", "40899", "W/R/T"], ["Stefon Diggs", "WR", "Was", "28534", "W/R/T"], ["Jordan Love", "QB", "GB", "32696", "Q/W/R/T"], ["Bijan Robinson", "RB", "Atl", "40055", "BN"], ["Jalen Coker", "WR", "Car", "41293", "BN"], ["Daniel Jones", "QB", "Atl", "31838", "BN"], ["Dalton Schultz", "TE", "Hou", "31107", "BN"], ["Kalif Raymond", "WR", "Chi", "29631", "BN"], ["Brian Thomas Jr.", "WR", "Jax", "40883", "BN"], ["Will Reichard", "K", "Min", "41093", "K"], ["Bengals", "DEF", "Cin", "DEF-Cin", "DEF"]], "Crew 2": [["Josh Allen", "QB", "Buf", "30977", "QB"], ["Tony Pollard", "RB", "Ten", "31960", "RB"], ["Omarion Hampton", "RB", "LAC", "41807", "RB"], ["Zay Flowers", "WR", "Bal", "40039", "WR"], ["Konata Mumpfield", "WR", "LAR", "42035", "WR"], ["Isaiah Likely", "TE", "NYG", "34095", "TE"], ["Chase Brown", "RB", "Cin", "40196", "W/R/T"], ["Kyle Monangai", "RB", "Chi", "42025", "W/R/T"], ["Jared Goff", "QB", "Det", "29235", "Q/W/R/T"], ["Rashee Rice", "WR", "KC", "40084", "BN"], ["Saquon Barkley", "RB", "Phi", "30972", "BN"], ["Geno Smith", "QB", "NYJ", "26662", "BN"], ["Denzel Boston", "WR", "Cle", "42661", "BN"], ["Makai Lemon", "WR", "Phi", "42642", "BN"], ["Hunter Henry", "TE", "NE", "29269", "BN"], ["Alec Pierce", "WR", "Ind", "34008", "IR"], ["Eddy Pineiro", "K", "SF", "31482", "K"], ["Bears", "DEF", "Chi", "DEF-Chi", "DEF"], ["Steelers", "DEF", "Pit", "DEF-Pit", "BN"]], "Caucasian Rush Hour": [["J.J. McCarthy", "QB", "NYG", "40905", "QB"], ["Christian McCaffrey", "RB", "SF", "30121", "RB"], ["Cam Skattebo", "RB", "NYG", "41922", "RB"], ["Chris Olave", "WR", "NO", "33966", "WR"], ["Amon-Ra St. Brown", "WR", "Det", "33500", "WR"], ["Brock Bowers", "TE", "LV", "40878", "TE"], ["Emeka Egbuka", "WR", "TB", "41804", "W/R/T"], ["Jordan Addison", "WR", "Min", "40042", "W/R/T"], ["Baker Mayfield", "QB", "TB", "30971", "Q/W/R/T"], ["Rico Dowdle", "RB", "Pit", "33100", "BN"], ["Jacoby Brissett", "QB", "Bal", "29325", "BN"], ["Jakobi Meyers", "WR", "Jax", "32231", "BN"], ["Tutu Atwell", "WR", "LAR", "33445", "BN"], ["Tyler Allgeier", "RB", "Ari", "34107", "BN"], ["Deshaun Watson", "QB", "Cle", "30125", "BN"], ["Juwan Johnson", "TE", "NO", "33113", "BN"], ["Spencer Shrader", "K", "Ind", "41499", "K"], ["Jets", "DEF", "NYJ", "DEF-NYJ", "DEF"]], "No-Huddle Tommy": [["C.J. Stroud", "QB", "Hou", "40030", "QB"], ["James Cook III", "RB", "Buf", "34019", "RB"], ["Derrick Henry", "RB", "Bal", "29279", "RB"], ["Ja'Marr Chase", "WR", "Cin", "33393", "WR"], ["Luther Burden III", "WR", "Chi", "41824", "WR"], ["George Kittle", "TE", "SF", "30259", "TE"], ["DeVonta Smith", "WR", "Phi", "33398", "W/R/T"], ["Jaylen Warren", "RB", "Pit", "34447", "W/R/T"], ["Fernando Mendoza", "QB", "LV", "42623", "Q/W/R/T"], ["Kirk Cousins", "QB", "Min", "25812", "BN"], ["Travis Kelce", "TE", "KC", "26686", "BN"], ["DeMario Douglas", "WR", "NE", "40222", "BN"], ["Keenan Allen", "WR", "SF", "26699", "BN"], ["Tre Tucker", "WR", "LV", "40114", "BN"], ["RJ Harvey", "RB", "Den", "41845", "BN"], ["Brandon Aubrey", "K", "Dal", "40819", "K"], ["Jake Bates", "K", "Det", "40835", "BN"], ["Seahawks", "DEF", "Sea", "DEF-Sea", "DEF"]], "Minissale": [["Dak Prescott", "QB", "Dal", "29369", "QB"], ["Ashton Jeanty", "RB", "LV", "41791", "RB"], ["Braelon Allen", "RB", "NYJ", "40981", "RB"], ["Tetairoa McMillan", "WR", "Car", "41793", "WR"], ["Rome Odunze", "WR", "Chi", "40901", "WR"], ["Trey McBride", "TE", "Ari", "34010", "TE"], ["Jonathan Taylor", "RB", "Ind", "32711", "W/R/T"], ["Emanuel Wilson", "RB", "Sea", "40707", "W/R/T"], ["Bryce Young", "QB", "Car", "40029", "Q/W/R/T"], ["Josh Jacobs", "RB", "GB", "31856", "BN"], ["Aaron Jones Sr.", "RB", "Min", "30295", "BN"], ["Jayden Daniels", "QB", "Was", "40896", "BN"], ["Kyle Pitts Sr.", "TE", "Atl", "33392", "BN"], ["Alvin Kamara", "RB", "NO", "30180", "BN"], ["David Montgomery", "RB", "Hou", "31905", "IR"], ["Chase McLaughlin", "K", "TB", "32417", "K"], ["Chris Boswell", "K", "Pit", "28188", "BN"], ["Vikings", "DEF", "Min", "DEF-Min", "DEF"]]};
+const KEYS = {"GOATness":"t1","Da Booshi Boyz":"t2","Primetime Tim":"t3","Joey Doesn’t know Ditka":"t4","Pass Rush Keith":"t5","ChatGPTD":"t6","Crew 2":"t7","Caucasian Rush Hour":"t8","No-Huddle Tommy":"t9","Minissale":"t10"};
+// point standings, Weeks 1–16
+const PTS = {"GOATness": 2765.51, "Da Booshi Boyz": 2470.35, "Primetime Tim": 2386.94, "Joey Doesn’t know Ditka": 2701.72, "Pass Rush Keith": 2848.78, "ChatGPTD": 2638.95, "Crew 2": 2618.64, "Caucasian Rush Hour": 2403.16, "No-Huddle Tommy": 2790.35, "Minissale": 2727.43};
+const ORDER = Object.keys(PTS).sort((a,b) => PTS[b] - PTS[a]);
+const PRIZE = [675,300,150];
+// Week 17 opponent, kickoff and projection from Yahoo (Muthahumpas league scoring)
+const GAME = {"9265": ["@ TB", "Sun 12:00 pm", 13.91], "25812": ["@ NYJ", "Sun 12:00 pm", 14.51], "26662": ["vs Min", "Sun 12:00 pm", 8.06], "26686": ["@ LAC", "Sat 7:00 pm", 13.65], "26699": ["vs Phi", "Sun 3:25 pm", 9.52], "27535": ["vs Phi", "Sun 3:25 pm", 13.03], "27581": ["@ TB", "Sun 12:00 pm", 0], "28188": ["@ Ten", "Sun 12:00 pm", 9.02], "28227": ["vs Det", "Sun 3:25 pm", 9.29], "28534": ["@ Jax", "Sat 3:30 pm", 12.29], "29235": ["@ Chi", "Sun 3:25 pm", 17.78], "29269": ["vs Den", "Sun 7:20 pm", 8.07], "29279": ["@ Cin", "Thu 7:15 pm", 12.8], "29325": ["@ Cin", "Thu 7:15 pm", 15.79], "29369": ["vs NYG", "Sun 12:00 pm", 21.79], "29631": ["vs Det", "Sun 3:25 pm", 7.37], "29792": ["@ GB", "Mon 7:15 pm", 8.65], "30121": ["vs Phi", "Sun 3:25 pm", 22.29], "30123": ["@ LAC", "Sat 7:00 pm", 19.33], "30125": ["vs Ind", "Sun 12:00 pm", 0], "30180": ["@ Atl", "Sun 12:00 pm", 3.54], "30259": ["vs Phi", "Sun 3:25 pm", 13.3], "30295": ["@ NYJ", "Sun 12:00 pm", 11.06], "30971": ["vs LAR", "Sun 12:00 pm", 14], "30972": ["@ SF", "Sun 3:25 pm", 0], "30973": ["@ Car", "Sun 12:00 pm", 15.17], "30977": ["@ Mia", "Sun 12:00 pm", 23.88], "30994": ["@ Mia", "Sun 12:00 pm", 14.48], "31012": ["vs Bal", "Thu 7:15 pm", 6.99], "31019": ["@ SF", "Sun 3:25 pm", 7.72], "31107": ["@ GB", "Mon 7:15 pm", 6.75], "31482": ["vs Phi", "Sun 3:25 pm", 9.94], "31838": ["vs NO", "Sun 12:00 pm", 14.77], "31840": ["@ NYJ", "Sun 12:00 pm", 11.47], "31856": ["vs Hou", "Mon 7:15 pm", 17.11], "31868": ["vs Phi", "Sun 3:25 pm", 10.43], "31896": ["@ Ten", "Sun 12:00 pm", 10.81], "31905": ["@ GB", "Mon 7:15 pm", 0], "31945": ["@ Cin", "Thu 7:15 pm", 12.12], "31960": ["vs Pit", "Sun 12:00 pm", 17.18], "32231": ["vs Was", "Sat 3:30 pm", 10.34], "32417": ["vs LAR", "Sun 12:00 pm", 8.49], "32671": ["vs Bal", "Thu 7:15 pm", 29.44], "32676": ["vs KC", "Sat 7:00 pm", 15], "32687": ["vs NYG", "Sun 12:00 pm", 19.59], "32692": ["@ NYJ", "Sun 12:00 pm", 16.66], "32696": ["vs Hou", "Mon 7:15 pm", 18.03], "32703": ["vs Bal", "Thu 7:15 pm", 17.71], "32705": ["vs Det", "Sun 3:25 pm", 17.13], "32711": ["@ Cle", "Sun 12:00 pm", 13.99], "32858": ["@ Mia", "Sun 12:00 pm", 10.57], "33100": ["@ Ten", "Sun 12:00 pm", 10.04], "33113": ["@ Atl", "Sun 12:00 pm", 7.85], "33389": ["vs Was", "Sat 3:30 pm", 17.73], "33392": ["vs NO", "Sun 12:00 pm", 8.77], "33393": ["vs Bal", "Thu 7:15 pm", 21.14], "33394": ["@ NE", "Sun 7:20 pm", 9.71], "33398": ["@ SF", "Sun 3:25 pm", 14.34], "33413": ["@ Atl", "Sun 12:00 pm", 12.01], "33423": ["vs NYG", "Sun 12:00 pm", 15.29], "33443": ["@ Ten", "Sun 12:00 pm", 8.55], "33445": ["@ TB", "Sun 12:00 pm", 4.09], "33471": ["vs Sea", "Sun 12:00 pm", 7.62], "33477": ["@ GB", "Mon 7:15 pm", 12.88], "33500": ["@ Chi", "Sun 3:25 pm", 19.23], "33508": ["vs Den", "Sun 7:20 pm", 16.86], "33514": ["vs Sea", "Sun 12:00 pm", 18.36], "33537": ["vs Bal", "Thu 7:15 pm", 10.56], "33538": ["vs LAR", "Sun 12:00 pm", 0], "33963": ["vs NO", "Sun 12:00 pm", 16.08], "33965": ["vs Min", "Sun 12:00 pm", 13.08], "33966": ["@ Atl", "Sun 12:00 pm", 15.85], "33967": ["@ Chi", "Sun 3:25 pm", 13.07], "33989": ["vs Hou", "Mon 7:15 pm", 15.72], "33991": ["vs Min", "Sun 12:00 pm", 12.2], "33996": ["@ LAC", "Sat 7:00 pm", 22.35], "33998": ["vs Pit", "Sun 12:00 pm", 0], "34007": ["vs NYG", "Sun 12:00 pm", 19.02], "34008": ["@ Cle", "Sun 12:00 pm", 0], "34010": ["vs LV", "Sun 3:05 pm", 16.02], "34019": ["@ Mia", "Sun 12:00 pm", 17.4], "34095": ["@ Dal", "Sun 12:00 pm", 14.87], "34104": ["@ Mia", "Sun 12:00 pm", 13.07], "34107": ["vs LV", "Sun 3:05 pm", 8.57], "34120": ["@ TB", "Sun 12:00 pm", 11.22], "34218": ["vs Phi", "Sun 3:25 pm", 21.34], "34320": ["@ NYJ", "Sun 12:00 pm", 8.93], "34447": ["@ Ten", "Sun 12:00 pm", 14.03], "40029": ["vs Sea", "Sun 12:00 pm", 15.6], "40030": ["@ GB", "Mon 7:15 pm", 14.98], "40039": ["@ Cin", "Thu 7:15 pm", 17.32], "40040": ["@ Cle", "Sun 12:00 pm", 14.75], "40041": ["@ Car", "Sun 12:00 pm", 28.58], "40042": ["@ NYJ", "Sun 12:00 pm", 9.91], "40048": ["@ Mia", "Sun 12:00 pm", 9.46], "40055": ["vs NO", "Sun 12:00 pm", 18.99], "40059": ["@ Chi", "Sun 3:25 pm", 25.85], "40064": ["@ Chi", "Sun 3:25 pm", 9.9], "40075": ["@ Car", "Sun 12:00 pm", 16.35], "40078": ["vs Was", "Sat 3:30 pm", 8.5], "40084": ["@ LAC", "Sat 7:00 pm", 11.92], "40097": ["@ GB", "Mon 7:15 pm", 7.04], "40114": ["@ Ari", "Sun 3:05 pm", 10.76], "40126": ["@ LAC", "Sat 7:00 pm", 9.31], "40196": ["vs Bal", "Thu 7:15 pm", 14.38], "40222": ["vs Den", "Sun 7:20 pm", 7.34], "40234": ["vs Was", "Sat 3:30 pm", 15.53], "40707": ["@ Car", "Sun 12:00 pm", 7.41], "40742": ["vs LAR", "Sun 12:00 pm", 17.77], "40819": ["vs NYG", "Sun 12:00 pm", 10.26], "40835": ["@ Chi", "Sun 3:25 pm", 8.26], "40875": ["@ NE", "Sun 7:20 pm", 15.91], "40878": ["@ Ari", "Sun 3:05 pm", 19.79], "40883": ["vs Was", "Sat 3:30 pm", 4.75], "40889": ["vs NO", "Sun 12:00 pm", 0], "40896": ["@ Jax", "Sat 3:30 pm", 17.73], "40899": ["@ Dal", "Sun 12:00 pm", 16.98], "40900": ["vs Det", "Sun 3:25 pm", 19.41], "40901": ["vs Det", "Sun 3:25 pm", 12.81], "40905": ["@ Dal", "Sun 12:00 pm", 0], "40908": ["vs KC", "Sat 7:00 pm", 12.37], "40926": ["vs Sea", "Sun 12:00 pm", 4.52], "40962": ["@ TB", "Sun 12:00 pm", 18.27], "40981": ["vs Min", "Sun 12:00 pm", 10.84], "40993": ["vs LAR", "Sun 12:00 pm", 0], "41062": ["vs Was", "Sat 3:30 pm", 10.34], "41093": ["@ NYJ", "Sun 12:00 pm", 9.34], "41097": ["@ Atl", "Sun 12:00 pm", 8.57], "41293": ["vs Sea", "Sun 12:00 pm", 11.77], "41499": ["@ Cle", "Sun 12:00 pm", 8.01], "41786": ["vs Pit", "Sun 12:00 pm", 16.25], "41791": ["@ Ari", "Sun 3:05 pm", 20.11], "41793": ["vs Sea", "Sun 12:00 pm", 15.1], "41795": ["vs Det", "Sun 3:25 pm", 10.74], "41799": ["@ Cle", "Sun 12:00 pm", 10.88], "41804": ["vs LAR", "Sun 12:00 pm", 10.11], "41807": ["vs KC", "Sat 7:00 pm", 12.92], "41808": ["vs Hou", "Mon 7:15 pm", 16.55], "41821": ["vs Ind", "Sun 12:00 pm", 10.9], "41824": ["vs Det", "Sun 3:25 pm", 13.6], "41845": ["@ NE", "Sun 7:20 pm", 11.94], "41860": ["@ NE", "Sun 7:20 pm", 13.52], "41877": ["vs Ind", "Sun 12:00 pm", 12.07], "41900": ["vs Was", "Sat 3:30 pm", 14], "41902": ["@ GB", "Mon 7:15 pm", 12.48], "41907": ["vs Ind", "Sun 12:00 pm", 11], "41922": ["@ Dal", "Sun 12:00 pm", 11.28], "41930": ["vs Ind", "Sun 12:00 pm", 18.27], "41969": ["vs Buf", "Sun 12:00 pm", 12], "42010": ["@ Jax", "Sat 3:30 pm", 10.74], "42025": ["vs Det", "Sun 3:25 pm", 0], "42035": ["@ TB", "Sun 12:00 pm", 11.97], "42623": ["@ Ari", "Sun 3:05 pm", 21.18], "42625": ["vs LV", "Sun 3:05 pm", 13.45], "42626": ["vs Pit", "Sun 12:00 pm", 15.85], "42630": ["@ Atl", "Sun 12:00 pm", 10.7], "42642": ["@ SF", "Sun 3:25 pm", 7.8], "42646": ["vs Ind", "Sun 12:00 pm", 12.96], "42661": ["vs Ind", "Sun 12:00 pm", 11.25], "42697": ["vs Buf", "Sun 12:00 pm", 12.32], "42712": ["vs Phi", "Sun 3:25 pm", 6.24], "42730": ["@ NE", "Sun 7:20 pm", 12.73], "42744": ["@ Ari", "Sun 3:05 pm", 5.86], "42796": ["@ LAC", "Sat 7:00 pm", 6.93], "42813": ["vs Was", "Sat 3:30 pm", 5.73], "42979": ["vs LV", "Sun 3:05 pm", 12.02], "DEF-Det": ["@ Chi", "Sun 3:25 pm", 9.52], "DEF-TB": ["vs LAR", "Sun 12:00 pm", 11.26], "DEF-Hou": ["@ GB", "Mon 7:15 pm", 10.88], "DEF-NE": ["vs Den", "Sun 7:20 pm", 10.13], "DEF-Den": ["@ NE", "Sun 7:20 pm", 13.93], "DEF-NO": ["@ Atl", "Sun 12:00 pm", 12.66], "DEF-SF": ["vs Phi", "Sun 3:25 pm", 16.38], "DEF-Cin": ["vs Bal", "Thu 7:15 pm", 13.45], "DEF-Chi": ["vs Det", "Sun 3:25 pm", 12.01], "DEF-Pit": ["@ Ten", "Sun 12:00 pm", 12.46], "DEF-NYJ": ["vs Min", "Sun 12:00 pm", 12.78], "DEF-Sea": ["@ Car", "Sun 12:00 pm", 11.5], "DEF-Min": ["@ NYJ", "Sun 12:00 pm", 14.92]};
+const FINAL = ["Minissale","GOATness"];
+// Week 17 points per player id, filled in after the games from Yahoo
+const PTS17 = {};
+const SLOTS = ["QB","RB","RB","WR","WR","TE","W/R/T","W/R/T","Q/W/R/T","K","DEF"];
+const OK = {"QB":["QB"],"RB":["RB"],"WR":["WR"],"TE":["TE"],"W/R/T":["RB","WR","TE"],"Q/W/R/T":["QB","RB","WR","TE"],"K":["K"],"DEF":["DEF"]};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = iso => { try { return new Date(iso).toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit", second:"2-digit", timeZoneName:"short"}); } catch(e){ return iso; } };
+let db = null, canWrite = null, saved = {}, history = [], team = null, busy = false, ready = false;
+// ===== Where lineups are saved =====
+// On GitHub (or any normal web host): paste your Google Apps Script web-app URL here.
+// Left empty, the page uses Claude's built-in storage instead.
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbyrr2p5xHlZhorFYlojOtftWlH4OP-rEy8knxvwKC9iSLu46_mXAjQw7pNRaRvmsc1n/exec";
+// A random tag for this phone or computer, saved with every submission.
+let DEVICE = "";
+try { DEVICE = localStorage.getItem("ssfl-device") || ""; if (!DEVICE) { DEVICE = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, "0")).join("").toUpperCase(); localStorage.setItem("ssfl-device", DEVICE); } } catch (e) { DEVICE = "NO-STORAGE"; }
+let IP = "";
+async function getIP(){ if (IP) return IP; try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 3000); const r = await fetch("https://api.ipify.org?format=json", {signal:c.signal}); clearTimeout(t); IP = (await r.json()).ip || ""; } catch (e) { IP = ""; } return IP; }
+async function pullSheet(){
+  const r = await fetch(SHEET_URL + "?action=list&t=" + Date.now());
+  const d = await r.json();
+  if (!d || !d.ok) throw new Error("bad response");
+  saved = d.lineups || {}; history = Array.isArray(d.history) ? d.history : [];
+  renderTeams(); if (team && !busy) { renderCurrent(); }
+}
+try { const n = localStorage.getItem("ssfl-name"); if (n) $("who").value = n; } catch(e){}
+
+function renderTeams(){
+  $("teams").innerHTML = ORDER.map((t,i) => {
+    const s = saved[KEYS[t]];
+    return `<button type="button" class="tb" data-t="${esc(t)}" aria-pressed="${t===team}">
+      <span class="top"><span class="rk">${i+1}</span><span class="nm">${esc(t)}${FINAL.includes(t)?'<span class="tag">Championship</span>':''}${i<3?`<span class="tag money">$${PRIZE[i]}</span>`:''}</span><span class="rc">${PTS[t].toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span></span>
+      <span class="st ${s?'done':''}">${s ? 'Submitted by '+esc(s.by)+' · '+esc(fmt(s.at)) : (ready ? 'Not submitted yet' : '')}</span></button>`;
+  }).join('');
+}
+const NAMES = Object.fromEntries(Object.entries(KEYS).map(([n,k]) => [k,n]));
+let openedHere = false, lastBtn = null;
+$("teams").addEventListener("click", e => { const b = e.target.closest(".tb"); if (!b) return; lastBtn = b.dataset.t; openTeam(b.dataset.t); });
+function closeTeam(){ if ($("editor").hidden) return; $("editor").hidden = true; document.body.classList.remove("modal"); const t = team; team = null; renderTeams();
+  const b = [...document.querySelectorAll(".tb")].find(x => x.dataset.t === (lastBtn || t)); if (b) b.focus(); }
+function backOut(){ closeTeam(); }
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("picker").hidden) { closePicker(); return; } if (!$("editor").hidden) backOut(); });
+
+const pl = (t, id) => ROSTERS[t].find(p => p[3] === id);
+// Kickoff times (Central time, from Yahoo). A player locks when his NFL game starts.
+const DAYS = {Thu:"2026-12-31", Fri:"2027-01-01", Sat:"2027-01-02", Sun:"2027-01-03", Mon:"2027-01-04"};
+const kick = id => { const g = GAME[id]; if (!g || !g[1]) return null; const m = g[1].match(/^(\w{3}) (\d{1,2}):(\d{2}) (am|pm)$/i); if (!m || !DAYS[m[1]]) return null;
+  let h = +m[2] % 12; if (m[4].toLowerCase() === "pm") h += 12; return new Date(`${DAYS[m[1]]}T${String(h).padStart(2,"0")}:${m[3]}:00-06:00`).getTime(); };
+const locked = id => { const k = id && kick(id); return !!k && Date.now() >= k; };
+let base = [];
+function defaults(t){
+  const s = saved[KEYS[t]];
+  if (s && Array.isArray(s.starters)) return s.starters.map(x => x.pid);
+  return SLOTS.map((sl, i) => { const same = ROSTERS[t].filter(p => p[4] === sl); const k = SLOTS.slice(0,i).filter(x => x===sl).length; return same[k] ? same[k][3] : ""; });
+}
+let cur = [];
+function openTeam(t){
+  team = t; renderTeams();
+  $("editor").hidden = false; document.body.classList.add("modal"); $("editor").scrollTop = 0;
+  $("edName").textContent = t; $("edBarTeam").textContent = "Week 17 lineup";
+  $("edSub").textContent = (FINAL.includes(t) ? "Championship game · " : "") + "Tap a spot or a bench player to make a move. Players lock when their NFL game starts.";
+  cur = defaults(t); base = cur.slice();
+  closePicker(); syncSelects(); renderCurrent(); $("msg").innerHTML = "";
+  $("edName").focus({preventScroll:true});
+}
+const proj = id => (GAME[id] && GAME[id][2]) || 0;
+const CLS = {"QB":"qb","RB":"rb","WR":"wr","TE":"te","W/R/T":"fx","Q/W/R/T":"sf","K":"k","DEF":"df"};
+const gameLine = id => { const g = GAME[id]; return g ? `${esc(g[0])} · ${esc(g[1])} · Proj <b>${(+g[2]).toFixed(2)}</b>` : (id ? 'No Week 17 game listed' : ''); };
+const nameLine = p => `${esc(p[0])} <span class="pt">${esc(p[1])} ${esc(p[2])}${p[4]==='IR'?' · IR':''}</span>`;
+function chosen(){ return cur.slice(); }
+const movable = id => !id || !locked(id);
+const slotOpen = i => !locked(base[i]) && movable(cur[i]);
+function syncSelects(){
+  $("slots").innerHTML = SLOTS.map((sl, i) => { const id = cur[i], p = id && pl(team, id), lk = !slotOpen(i);
+    return `<button type="button" class="slot ${CLS[sl]}${lk?' lk':''}" data-i="${i}"${lk?' aria-disabled="true"':''} aria-label="${sl}: ${p ? esc(p[0]) : 'empty'}${lk?' (locked)':', tap to change'}"><b>${sl}</b><span class="pk">
+      <span class="pn">${p ? nameLine(p) : '<span class="empty">Empty · tap to fill</span>'}</span>
+      <span class="gm">${lk ? '<span class="lock">Locked · game started</span> ' : ''}${p ? gameLine(id) : ''}</span></span>${lk ? '' : '<span class="sw" aria-hidden="true">Change</span>'}</button>`; }).join('');
+  const open = SLOTS.filter((_, i) => slotOpen(i)).length;
+  $("lockNote").textContent = open === SLOTS.length ? "Every player can be changed until his NFL game kicks off." : `${SLOTS.length - open} of ${SLOTS.length} spots are locked because those games have started. Locked bench players can’t be moved in.`;
+  $("projTot").innerHTML = `Projected total <b>${cur.reduce((a,id) => a + proj(id), 0).toFixed(2)}</b>`;
+  const bench = ROSTERS[team].filter(p => !cur.includes(p[3])).sort((a,b) => proj(b[3]) - proj(a[3]));
+  $("bench").innerHTML = bench.length ? `<div class="bh2">Bench <span>${bench.length} players · tap to start one</span></div>` + bench.map(p => { const lk = locked(p[3]);
+    return `<button type="button" class="brow${lk?' lk':''}" data-pid="${esc(p[3])}"${lk?' aria-disabled="true"':''}><span class="bpos">${esc(p[1])}</span><span class="binfo"><span class="bn2">${nameLine(p)}${lk?' · locked':''}</span><span class="gm">${gameLine(p[3])}</span></span></button>`; }).join('') : '';
+  $("go").disabled = busy || canWrite === false || !ready;
+}
+// Put player id into slot i. Whoever was there moves to the player's old spot if he can play it, otherwise to the bench.
+function place(i, id){
+  const from = cur.indexOf(id), out = cur[i];
+  cur[i] = id;
+  if (from >= 0) cur[from] = (out && OK[SLOTS[from]].includes(pl(team, out)[1])) ? out : "";
+  syncSelects();
+}
+let pickCb = null;
+function openPicker(title, items){
+  $("pkTitle").textContent = title;
+  $("pkList").innerHTML = items.length ? items.map(x => `<button type="button" class="opt${x.off?' off':''}" data-k="${esc(x.k)}"${x.off?' disabled':''}>
+    <span class="on">${x.top}</span><span class="gm">${x.sub}</span>${x.tag ? `<span class="otag">${x.tag}</span>` : ''}</button>`).join('') : '<p class="note" style="padding:0 16px">No one else can play here.</p>';
+  $("picker").hidden = false; $("pkList").scrollTop = 0;
+  const f = $("pkList").querySelector("button:not([disabled])"); (f || $("pkClose")).focus();
+}
+function closePicker(){ $("picker").hidden = true; pickCb = null; }
+$("slots").addEventListener("click", e => {
+  const b = e.target.closest(".slot"); if (!b) return; const i = +b.dataset.i;
+  if (!slotOpen(i)) return;
+  const sl = SLOTS[i];
+  const items = ROSTERS[team].filter(p => OK[sl].includes(p[1]) && p[3] !== cur[i]).sort((a,b) => proj(b[3]) - proj(a[3])).map(p => {
+    const j = cur.indexOf(p[3]), lk = locked(p[3]) || (j >= 0 && !slotOpen(j));
+    return {k:p[3], top:nameLine(p), sub:gameLine(p[3]), off:lk, tag: lk ? 'Locked' : j >= 0 ? ((cur[i] && OK[SLOTS[j]].includes(pl(team, cur[i])[1])) ? `Swap with ${SLOTS[j]}` : `From ${SLOTS[j]}`) : 'Bench'};
+  });
+  pickCb = id => place(i, id);
+  openPicker(`Pick a player for ${sl}`, items);
+});
+$("bench").addEventListener("click", e => {
+  const b = e.target.closest(".brow"); if (!b || b.getAttribute("aria-disabled")) return;
+  const id = b.dataset.pid, p = pl(team, id);
+  const items = SLOTS.map((sl, i) => ({sl, i})).filter(x => OK[x.sl].includes(p[1])).map(({sl, i}) => {
+    const o = cur[i] && pl(team, cur[i]);
+    return {k:String(i), top:`<span class="slchip ${CLS[sl]}">${sl}</span>${o ? 'Replace '+esc(o[0]) : 'Empty spot'}`, sub: o ? gameLine(cur[i]) : '', off: !slotOpen(i), tag: !slotOpen(i) ? 'Locked' : ''};
+  });
+  pickCb = k => place(+k, id);
+  openPicker(`Start ${p[0]} at…`, items);
+});
+$("pkList").addEventListener("click", e => { const b = e.target.closest(".opt"); if (!b || b.disabled) return; const cb = pickCb; closePicker(); if (cb) cb(b.dataset.k); });
+$("pkClose").addEventListener("click", closePicker);
+$("picker").addEventListener("click", e => { if (e.target === $("picker")) closePicker(); });
+
+function renderCurrent(){
+  const s = saved[KEYS[team]];
+  const box = $("cur");
+  if (!s) { box.hidden = true; } else {
+    box.hidden = false;
+    const hasPts = s.starters.some(x => PTS17[x.pid] != null);
+    const tot = s.starters.reduce((a,x) => a + (PTS17[x.pid] || 0), 0);
+    box.innerHTML = `<span class="label">Lineup on file · submitted by ${esc(s.by)} · ${esc(fmt(s.at))}</span><ol>${s.starters.map(x =>
+      `<li class="${CLS[x.slot]||''}"><span class="chip">${esc(x.slot)}</span><span>${esc(x.name)} <span class="label">${esc(x.pos)} ${esc(x.nfl)}${GAME[x.pid] ? ' · '+esc(GAME[x.pid][0]) : ''}${locked(x.pid) ? ' · locked' : ''}</span>${x.setBy ? `<span class="who">Set by ${esc(x.setBy)} · ${esc(fmt(x.setAt))}</span>` : ''}</span><span class="pts">${PTS17[x.pid]!=null ? (+PTS17[x.pid]).toFixed(2) : (GAME[x.pid] ? '<span class="label">proj</span> '+proj(x.pid).toFixed(2) : '')}</span></li>`).join('')}</ol>${hasPts ? `<div class="tot">Week 17 total: ${tot.toFixed(2)}</div>` : ''}`;
+  }
+  const h = history.filter(x => x.team === team).sort((a,b) => b.at.localeCompare(a.at));
+  $("hist").innerHTML = h.length ? `<li><b>Change history</b></li>` + h.map(x => `<li><b>${esc(x.by)}</b> · ${esc(fmt(x.at))}${x.deviceId ? ` · device ${esc(x.deviceId)}` : ''}${Array.isArray(x.changes) && x.changes.length ? `<ul>${x.changes.map(ch => `<li>${esc(ch.slot)}: ${esc(ch.from || '—')} → ${esc(ch.to)}</li>`).join('')}</ul>` : (x.first ? ' · first lineup, same as Week 16' : ' · no changes')}</li>`).join('') : '';
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!ready || busy || !team) return;
+  const c = chosen(), who = $("who").value.trim();
+  if (c.some(v => !v)) { $("msg").innerHTML = `<div class="banner bad">Fill all 11 spots before submitting.</div>`; return; }
+  if (new Set(c).size !== c.length) { $("msg").innerHTML = `<div class="banner bad">A player is in two spots.</div>`; return; }
+  if (!who) { $("msg").innerHTML = `<div class="banner bad">Type your name so the league knows who submitted.</div>`; $("who").focus(); return; }
+  const bad = [];
+  c.forEach((id, i) => { if (id === base[i]) return; if (locked(base[i])) bad.push(`${pl(team, base[i])[0]} is locked in at ${SLOTS[i]}`); if (locked(id)) bad.push(`${pl(team, id)[0]}’s game has started`); });
+  if (bad.length) { syncSelects(); $("msg").innerHTML = `<div class="banner bad">Can’t save: ${esc(bad.join('; '))}. Locked players can’t be moved.</div>`; return; }
+  const at = new Date().toISOString();
+  const prev = saved[KEYS[team]];
+  const changes = [];
+  const starters = c.map((id, i) => { const p = pl(team, id); const old = prev && prev.starters && prev.starters[i];
+    const same = id === base[i] && old && old.pid === id;
+    if (id !== base[i]) changes.push({slot:SLOTS[i], from: base[i] ? pl(team, base[i])[0] : '', to:p[0]});
+    return {slot:SLOTS[i], pid:id, name:p[0], pos:p[1], nfl:p[2], setBy: same && old.setBy ? old.setBy : who, setAt: same && old.setAt ? old.setAt : at}; });
+  const doc = {team, week:17, starters, by:who, at};
+  busy = true; syncSelects(); $("msg").innerHTML = `<div class="banner">Saving…</div>`;
+  try {
+    let when = at;
+    if (SHEET_URL) {
+      const ip = await getIP();
+      const r = await fetch(SHEET_URL, {method:"POST", body: JSON.stringify({key: KEYS[team], teamName: team, by: who, starters, deviceId: DEVICE, ip, ua: navigator.userAgent})});
+      const res = await r.json();
+      if (!res || !res.ok) { $("msg").innerHTML = `<div class="banner bad">Not saved: ${esc((res && res.error) || "the lineup board didn’t answer")}</div>`; busy = false; await pullSheet().catch(() => {}); base = defaults(team); syncSelects(); return; }
+      when = res.at;
+      await pullSheet().catch(() => {});
+    } else {
+      doc.deviceId = DEVICE;
+      await db.doc("lineups/" + KEYS[team]).set(doc);
+      try { await db.collection("history").add({team, by:who, at, starters, changes, first: !prev, deviceId: DEVICE}); } catch(err){}
+    }
+    base = c.slice();
+    try { localStorage.setItem("ssfl-name", who); } catch(err){}
+    $("msg").innerHTML = `<div class="banner ok">Lineup saved for ${esc(team)} · submitted by ${esc(who)} · ${esc(fmt(when))} · device ${esc(DEVICE)}</div>`;
+  } catch(err) {
+    if (err && err.code === "invalid_argument") { canWrite = false; showAccess(); }
+    $("msg").innerHTML = `<div class="banner bad">That didn’t save${err && err.code === "invalid_argument" ? ": your access to this page can’t submit lineups. Send your lineup to the commissioner." : ". Check your connection and try again."}</div>`;
+  }
+  busy = false; syncSelects(); renderCurrent();
+});
+
+function showAccess(){
+  const a = $("access");
+  if (SHEET_URL) { a.className = ready ? "banner ok" : "banner bad"; a.textContent = ready ? `Lineup board connected. Pick your team below. This device’s tag: ${DEVICE}` : "The lineup board can’t be reached right now. Check your connection and reload."; return; }
+  if (!db) { a.className = "banner bad"; a.textContent = "The lineup board can’t be reached. Sign in to Claude to see and submit lineups."; return; }
+  if (canWrite === false) { a.className = "banner bad"; a.textContent = "You can see the lineups, but your access can’t submit. Send your lineup to the commissioner, who can enter it for you with your name."; return; }
+  a.className = "banner ok"; a.textContent = "Lineup board connected. Pick your team below.";
+}
+
+$("closeEd").addEventListener("click", backOut);
+renderTeams();
+setInterval(() => { if (team && !busy && !$("editor").hidden) { syncSelects(); renderCurrent(); } }, 30000);
+(async () => {
+  if (SHEET_URL) {
+    canWrite = true;
+    try { await pullSheet(); ready = true; } catch (e) { ready = false; }
+    showAccess(); renderTeams(); if (team) syncSelects();
+    setInterval(() => { if (!busy) pullSheet().then(() => { if (!ready) { ready = true; showAccess(); if (team) syncSelects(); } }).catch(() => {}); }, 20000);
+    return;
+  }
+  const timer = setTimeout(() => { if (!Object.keys(saved).length) { $("access").className = "banner"; $("access").textContent = "Still connecting to the lineup board…"; } }, 10000);
+  try {
+    db = (typeof claude !== "undefined" && claude.use) ? await claude.use("db") : null;
+    const user = db ? await claude.use("user") : null;
+    if (user && user.can) { try { const w = await user.can("data.write"); if (w === false) canWrite = false; else if (w === true) canWrite = true; } catch(e){} }
+  } catch(e) { db = null; }
+  ready = !!db;
+  showAccess();
+  if (!db) { clearTimeout(timer); renderTeams(); return; }
+  db.collection("lineups").onSnapshot(snap => {
+    clearTimeout(timer);
+    saved = {}; snap.docs.forEach(d => { const v = d.data(); if (v && v.team) saved[d.id] = v; });
+    renderTeams(); if (team) renderCurrent();
+  }, err => { clearTimeout(timer); $("access").className = "banner bad"; $("access").textContent = "The lineup board stopped updating. Reload the page."; });
+  db.collection("history").onSnapshot(snap => {
+    history = snap.docs.map(d => d.data()).filter(v => v && v.team && v.at);
+    if (team) renderCurrent();
+  }, () => {});
+  if (team) syncSelects();
+})();
+}
+</script>
+</body></html>
