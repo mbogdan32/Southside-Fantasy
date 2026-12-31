@@ -147,7 +147,7 @@ details.sub .flag{margin-top:4px}
       if (!SHEET) return;
       try { const r = await fetch(SHEET + "?action=list&t=" + Date.now()); const d = await r.json(); if (d && d.ok) lineups = d.lineups || {}; } catch (e) {}
     }
-    const starters = t => { const s = lineups[D.keys[t]]; return (s && Array.isArray(s.starters)) ? s.starters.map(x => x.pid) : D.defaults[t]; };
+    const starters = t => { const s = lineups[D.keys[t]]; const R = D.repl || {}; return (s && Array.isArray(s.starters)) ? s.starters.map(x => R[x.pid] || x.pid) : D.defaults[t]; };
     async function tick(){
       if (busy || document.hidden) return; busy = true;
       try {
