@@ -92,6 +92,98 @@ details.sub .flag{margin-top:4px}
 
 <main><div class="wrap">
 
+<script src="league_data.js"></script>
+<script src="live.js"></script>
+<style>
+#live{display:none}
+#live.show{display:block}
+.lvhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lvhead h2{font:800 2.2rem/1 var(--f-display);text-transform:uppercase;margin:0}
+.lvpill{display:inline-flex;align-items:center;gap:6px;font:700 .85rem var(--f-label);background:#D93025;color:#fff;border-radius:99px;padding:4px 10px}
+.lvpill i{width:8px;height:8px;border-radius:50%;background:#fff;animation:lvp 1.4s ease-in-out infinite}
+.lvpill.off{background:var(--line);color:var(--ink)}.lvpill.off i{display:none}
+@keyframes lvp{50%{opacity:.25}}
+.scorebox{background:var(--band);color:#fff;border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.sb-team{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sb-team.r{text-align:right;align-items:flex-end}
+.sb-team .nm{font:700 1.1rem var(--f-label);overflow-wrap:anywhere}
+.sb-team .sd{font:600 .8rem var(--f-label);color:var(--band-muted)}
+.sb-team .sc{font:900 clamp(2.2rem,9vw,3.6rem)/1 var(--f-display);font-variant-numeric:tabular-nums}
+.sb-team.lead .sc{color:#FFD24A}
+.sb-mid{font:800 1rem var(--f-label);color:var(--band-muted);text-align:center}
+.sb-sub{grid-column:1/-1;font-size:.85rem;color:var(--band-muted);text-align:center;border-top:1px solid rgba(255,255,255,.15);padding-top:8px}
+.lvrace{margin-top:14px}
+.lvrace table{width:100%;border-collapse:collapse}
+.lvrace td{padding:9px 12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lvrace tr:first-child td{border-top:0}
+.lvrace td.n{font-weight:600}
+.lvrace td.r{text-align:right;white-space:nowrap}
+.lvrace td .tt{font:800 1.2rem var(--f-display)}
+.lvrace td .wk{color:#C4271C;font-weight:700}
+.lvrace tr.paid td{background:var(--win-soft)}
+.lvrace tr.rest td{font-size:13px;color:var(--muted);padding-block:5px}
+.lvrace tr.rest .tt{font:600 13px var(--f-body)}
+.lvnote{color:var(--muted);font-size:.85rem;margin:8px 2px 0}
+@media (max-width:600px){.lvrace td{padding:8px 7px}.lvrace td.n{font-size:.88rem}.lvrace td .tt{font-size:1rem}.lvrace td .wk{font-size:.82rem}.lvrace .prize{display:table;font-size:.68rem;padding:0 4px;margin:2px 0 0}.lvrace td.r{padding-left:4px}.scorebox{padding:12px}}
+</style>
+<section id="live">
+  <div class="lvhead"><h2>Week 17 Live</h2><span class="lvpill" id="lvPill"><i></i>Live</span></div>
+  <div class="scorebox" id="lvScore"></div>
+  <div class="card lvrace"><table><tbody id="lvRace"></tbody></table></div>
+  <p class="lvnote" id="lvNote"></p>
+</section>
+<script>
+{
+  const D = window.SSFL_DATA, L = window.SSFL_LIVE;
+  const SHEET = D && D.sheetUrl;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const f2 = n => (+n).toFixed(2);
+  if (D && L) {
+    const box = document.getElementById("live");
+    const ALL = []; const seen = new Set();
+    Object.values(D.rosters).flat().forEach(p => { if (!seen.has(p[3])) { seen.add(p[3]); ALL.push({id:p[3], name:p[0], pos:p[1], nfl:p[2]}); } });
+    let lineups = {}, busy = false;
+    async function pullLineups(){
+      if (!SHEET) return;
+      try { const r = await fetch(SHEET + "?action=list&t=" + Date.now()); const d = await r.json(); if (d && d.ok) lineups = d.lineups || {}; } catch (e) {}
+    }
+    const starters = t => { const s = lineups[D.keys[t]]; return (s && Array.isArray(s.starters)) ? s.starters.map(x => x.pid) : D.defaults[t]; };
+    async function tick(){
+      if (busy || document.hidden) return; busy = true;
+      try {
+        await pullLineups();
+        const r = await L.scorePlayers(17, ALL);
+        const P = r.players, games = r.games;
+        const on = games.filter(g => g.state === "in").length, done = games.filter(g => g.state === "post").length;
+        if (!on && !done) { box.classList.remove("show"); busy = false; return; }
+        box.classList.add("show");
+        const pts = id => { const x = P[id]; return x && (x.state === "in" || x.state === "post") ? (+x.pts || 0) : 0; };
+        const wk = {}; Object.keys(D.keys).forEach(t => wk[t] = starters(t).reduce((a, id) => a + pts(id), 0));
+        const [A, B] = D.final;
+        const lead = wk[A] === wk[B] ? null : (wk[A] > wk[B] ? A : B);
+        const left = t => starters(t).filter(id => { const x = P[id]; return x && x.state === "pre"; }).length;
+        const pill = document.getElementById("lvPill");
+        pill.className = "lvpill" + (on ? "" : " off"); pill.innerHTML = on ? "<i></i>Live" : (done === games.length ? "Final" : "Between games");
+        document.getElementById("lvScore").innerHTML =
+          `<div class="sb-team${lead===A?' lead':''}"><span class="sd">Championship</span><span class="nm">${esc(A)}</span><span class="sc">${f2(wk[A])}</span><span class="sd">${left(A)} yet to play</span></div>
+           <div class="sb-mid">vs</div>
+           <div class="sb-team r${lead===B?' lead':''}"><span class="sd">Week 17</span><span class="nm">${esc(B)}</span><span class="sc">${f2(wk[B])}</span><span class="sd">${left(B)} yet to play</span></div>
+           <div class="sb-sub">${on ? `${on} NFL game${on>1?'s':''} in progress · updates every 30 seconds` : `${done} of ${games.length} NFL games final`}</div>`;
+        const tot = Object.keys(D.keys).map(t => ({t, total: (D.tot16[t] || 0) + wk[t], w: wk[t]})).sort((a, b) => b.total - a.total);
+        const prize = [675, 300, 150];
+        document.getElementById("lvRace").innerHTML = `<tr><td colspan="3"><b>Total points race · live</b></td></tr>` + tot.map((x, i) => `<tr class="${i<3?'paid':''}${i>=5?' rest':''}">
+          <td class="n">${i+1}. ${esc(x.t)}${i<3?` <span class="prize">$${prize[i]}</span>`:''}</td>
+          <td class="r"><span class="wk">+${f2(x.w)}</span></td><td class="r"><span class="tt">${f2(x.total)}</span></td></tr>`).join('');
+        document.getElementById("lvNote").textContent = "Live scores use ESPN game data with our league’s scoring rules. Official final points come from Yahoo after the week and can differ slightly after stat corrections.";
+      } catch (e) {}
+      busy = false;
+    }
+    tick(); setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  }
+}
+</script>
+
 <style>
 .bwrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
 .bx{display:flex;min-width:760px}
