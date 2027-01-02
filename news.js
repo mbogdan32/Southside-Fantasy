@@ -73,7 +73,7 @@
   function css() {
     const s = document.createElement("style");
     s.textContent = `
-.nwsec{margin-top:28px}
+.nwsec{margin-top:28px} .nwfold>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:4px;align-items:center;margin-bottom:0} .nwfold>summary::-webkit-details-marker{display:none} .nwfold>summary h2{grid-column:1;grid-row:1} .nwfold>summary .label{grid-column:1;grid-row:2} .nwfold>summary::after{content:"";width:11px;height:11px;flex:none;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg) translateY(-4px);margin-right:4px;grid-column:2;grid-row:1 / span 2} .nwfold[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)} .nwfold[open]>summary{margin-bottom:14px} .nwfold>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .nwlist{list-style:none;margin:0;padding:0}
 .nwlist li{display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
 .nwlist li:first-child{border-top:0}
@@ -132,7 +132,7 @@
     if (!anchor || document.getElementById("news")) return;
     const sec = document.createElement("section");
     sec.id = "news"; sec.className = "nwsec";
-    sec.innerHTML = `<div class="sec-head"><h2>Injury news</h2><span class="label" id="nwCount">Loading…</span></div><div id="nwBody"></div><p class="nwf" id="nwFoot"></p>`;
+    sec.innerHTML = `<details class="nwfold"><summary class="sec-head"><h2>Injury news</h2><span class="label" id="nwCount">Loading…</span></summary><div id="nwBody"></div><p class="nwf" id="nwFoot"></p></details>`;
     anchor.insertAdjacentElement("afterend", sec);
   }
 
